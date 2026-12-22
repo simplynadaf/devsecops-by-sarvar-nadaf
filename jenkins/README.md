@@ -1,0 +1,101 @@
+# 🛠️ Jenkins on AWS with user data
+
+> Part 1 of **DevSecOps by Sarvar Nadaf**. One script installs Java 21 and Jenkins LTS while an EC2 server boots. Then we break port 8080 on purpose and fix it.
+
+| | |
+|---|---|
+| ⏱️ Time | about 20 minutes (plus about 7 minutes of plugin installs) |
+| 💰 Cost | t3.medium in ap-south-1: $0.0448 per hour; stop the server when done |
+| 🎯 Result | a Jenkins dashboard with your own admin user, on a stopped server you reuse in the next part |
+| 🌍 Region | Asia Pacific (Mumbai), `ap-south-1` |
+
+**Measured in the recorded run:** Jenkins 2.580.3 LTS on Amazon Corretto 21.0.13, Amazon Linux 2023. Jenkins answered on port 8080 about 80 seconds after boot (cloud-init log). Suggested plugins took 401 seconds in the rehearsal run.
+
+---
+
+## 1. Read the script
+
+```bash
+git clone https://github.com/simplynadaf/devsecops-by-sarvar-nadaf.git
+cd devsecops-by-sarvar-nadaf
+cat jenkins/user-data/install-jenkins.sh
+```
+
+[`user-data/install-jenkins.sh`](user-data/install-jenkins.sh) does four things: patch the OS and install Java 21 and Git, add the official Jenkins LTS repo, install and start Jenkins, then wait until it answers on 8080. Everything it prints goes to `/var/log/jenkins-install.log`.
+
+## 2. Launch the server (EC2 console)
+
+1. Region: **Asia Pacific (Mumbai)**.
+2. **Launch instance**, name `jenkins-server`, AMI **Amazon Linux 2023**, type **t3.medium** (the 1 GiB micro is too small for Jenkins with plugins).
+3. Key pair: **Proceed without a key pair** (we use EC2 Instance Connect).
+4. Network: keep **Allow SSH traffic from Anywhere**. Do not add 8080 yet.
+5. **Advanced details, User data:** paste the whole script. **Launch instance.**
+
+| | |
+|---|---|
+| ![User data with the script pasted](../images/jenkins-on-aws/01-user-data.png) | ![Only SSH is open](../images/jenkins-on-aws/02-only-ssh-open.png) |
+| <sub>The script goes into User data.</sub> | <sub>Only SSH is open. Remember this.</sub> |
+
+## 3. Break it on purpose
+
+Open `http://<public-ip>:8080`. The page spins, then `ERR_CONNECTION_TIMED_OUT` (about 138 seconds in Chrome in our run).
+
+A **timeout** means packets are dropped on the way (security group or network ACL). **Connection refused** would mean they arrived but nothing listens. Here the security group only allows SSH.
+
+![Timed out on port 8080](../images/jenkins-on-aws/03-timeout-on-purpose.png)
+
+## 4. Fix it
+
+Instance, **Security** tab, the security group, **Edit inbound rules, Add rule**: Custom TCP, port `8080`, source Anywhere-IPv4. **Save rules.** Reload the page.
+
+For a lesson that runs a few minutes this is fine; the setup wizard is locked behind a one-time password. For anything longer use **My IP**, and later in the course Jenkins moves behind HTTPS.
+
+| | |
+|---|---|
+| ![Inbound rule for 8080](../images/jenkins-on-aws/04-inbound-rule-8080.png) | ![Unlock Jenkins](../images/jenkins-on-aws/05-unlock-jenkins.png) |
+| <sub>One rule fixes it.</sub> | <sub>Jenkins asks for its one-time password.</sub> |
+
+## 5. Unlock Jenkins
+
+Instance, **Connect, EC2 Instance Connect, Connect**. In the browser terminal:
+
+```bash
+sudo tail -n 3 /var/log/jenkins-install.log
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+```
+
+Expected log tail:
+
+```text
+== Jenkins is up: <date> ==
+Java:    openjdk version "21.0.13.1" 2026-11-17 LTS
+Jenkins: jenkins-2.580.3-1.noarch
+```
+
+Paste the password, **Continue, Install suggested plugins**, create your admin user (save the password, you need it in the next part), keep the suggested URL, **Save and Finish, Start using Jenkins**.
+
+| | |
+|---|---|
+| ![Jenkins is ready](../images/jenkins-on-aws/06-jenkins-ready.png) | ![Jenkins dashboard](../images/jenkins-on-aws/07-jenkins-dashboard.png) |
+| <sub>Setup complete.</sub> | <sub>A clean dashboard, ready for pipelines.</sub> |
+
+## 6. Stop the server
+
+**Instance state, Stop instance, Stop.** No compute charges while stopped; the 8 GiB gp3 disk costs about $0.73 a month in ap-south-1 ($0.0912 per GB-month). Do not terminate it: the next part continues on this server.
+
+---
+
+## Common errors
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `ERR_CONNECTION_TIMED_OUT` on 8080 | Security group does not allow 8080 | Add an inbound rule for TCP 8080 |
+| `ERR_CONNECTION_REFUSED` on 8080 | Jenkins not started (yet) | `sudo systemctl status jenkins`, read `/var/log/jenkins-install.log` |
+| `Permission denied` on `initialAdminPassword` | File owned by the jenkins user | `sudo cat ...` |
+| Instance Connect fails | Port 22 not allowed | Allow SSH in the security group |
+| Can't find the server | Wrong console region | Switch to Asia Pacific (Mumbai) |
+| Jenkins warns its URL is wrong after a restart | Public IP changes on stop and start | Update it in Manage Jenkins, System, or use an Elastic IP |
+
+## Next
+
+GitHub to Jenkins with a webhook: every push starts a build from the [`Jenkinsfile`](../Jenkinsfile).

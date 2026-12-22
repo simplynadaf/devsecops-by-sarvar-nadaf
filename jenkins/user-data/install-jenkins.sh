@@ -3,7 +3,7 @@
 # EC2 user data: installs Jenkins on Amazon Linux 2023.
 #
 # Paste this whole file into "Advanced details > User data" when you launch the
-# EC2 instance. It runs once, as root, on the first boot. Takes about 3-5 minutes.
+# EC2 instance. It runs once, as root, on the first boot. Takes about 1-2 minutes.
 #
 # Check progress on the server:   sudo tail -f /var/log/jenkins-install.log
 # Get the first admin password:   sudo cat /var/lib/jenkins/secrets/initialAdminPassword

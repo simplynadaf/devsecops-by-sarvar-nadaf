@@ -119,7 +119,7 @@ flowchart LR
 | Module | Parts |
 |---|---|
 | **Foundations** | Course intro and a safe AWS setup |
-| **CI foundations** | Jenkins on AWS with user data · Git, branching and webhooks · Stop leaked secrets with Gitleaks |
+| **CI foundations** | [Jenkins on AWS with user data](jenkins/README.md) · Git, branching and webhooks · Stop leaked secrets with Gitleaks |
 | **Build and code quality** | Maven build and versioning · Unit testing with JUnit, Mockito and JaCoCo · SonarQube and the Quality Gate · OWASP Dependency-Check · Nexus artifact repository |
 | **Containers and supply chain** | Docker images done right, with Hadolint · Trivy image scanning and SBOMs · Signing images with Cosign |
 | **Platform and environments** | Terraform and Checkov: EKS as code · Secrets and least privilege · Helm and dev, preprod, prod · Deploy to EKS from Jenkins |
