@@ -1,0 +1,20 @@
+# build output
+target/
+*.class
+*.log
+
+# IDEs and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# secrets: never commit these
+.env
+*.pem
+*.key
+*.tfvars
+!example.tfvars
+.terraform/
+*.tfstate
+*.tfstate.*
