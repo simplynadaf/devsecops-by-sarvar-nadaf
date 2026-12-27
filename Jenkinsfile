@@ -7,6 +7,7 @@ pipeline {
     disableConcurrentBuilds()
     buildDiscarder(logRotator(numToKeepStr: '20'))
     timeout(time: 30, unit: 'MINUTES')
+    skipDefaultCheckout()   // our Checkout stage does it once
   }
 
   stages {
