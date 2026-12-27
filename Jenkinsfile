@@ -48,6 +48,23 @@ pipeline {
       }
     }
 
+    stage('Unit tests') {
+      // JUnit 5 + Mockito, then JaCoCo; the 80% line coverage gate is in the pom, so Maven fails the build below it
+      steps {
+        dir('app') {
+          sh './mvnw -B -ntp clean verify -Drevision=$APP_VERSION'
+        }
+      }
+      post {
+        always {
+          junit 'app/target/surefire-reports/*.xml'
+          // Coverage plugin: JaCoCo numbers as charts, per file, and a trend across builds
+          recordCoverage(tools: [[parser: 'JACOCO', pattern: 'app/target/site/jacoco/jacoco.xml']],
+                         sourceDirectories: [[path: 'app/src/main/java']])
+        }
+      }
+    }
+
     stage('Build') {
       // compile and package the jar, stamped with our version
       steps {
