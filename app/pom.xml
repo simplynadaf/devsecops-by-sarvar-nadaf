@@ -13,12 +13,14 @@
 
     <groupId>com.sarvarnadaf</groupId>
     <artifactId>devsecops-course-site</artifactId>
-    <version>0.1.0</version>
+    <version>${revision}</version>
     <name>DevSecOps by Sarvar Nadaf</name>
     <description>The course website that the DevSecOps pipeline builds, tests, scans and ships.</description>
 
     <properties>
         <java.version>21</java.version>
+        <!-- Our version. Jenkins sets it per build: -Drevision=1.0.BUILD_NUMBER -->
+        <revision>1.0.0-SNAPSHOT</revision>
         <jacoco.version>0.8.14</jacoco.version>
         <!-- Unit-test coverage gate: the build fails below this line ratio. -->
         <coverage.minimum>0.80</coverage.minimum>
