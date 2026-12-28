@@ -34,8 +34,8 @@ jobs:
 
       - name: Shell scripts parse and pass ShellCheck
         run: |
-          for f in jenkins/user-data/*.sh; do bash -n "$f" && echo "ok $f"; done
-          shellcheck -S warning jenkins/user-data/*.sh
+          for f in 01-jenkins-on-aws/code/*.sh 03-gitleaks/code/pre-commit; do sh -n "$f" && echo "ok $f"; done
+          shellcheck -S warning 01-jenkins-on-aws/code/*.sh 03-gitleaks/code/pre-commit
 
       - name: JSON files are valid
         run: for f in app/src/main/resources/content/*.json app/src/main/resources/static/manifest.webmanifest; do jq empty "$f" && echo "ok $f"; done
@@ -53,7 +53,7 @@ jobs:
           # version strings like openjdk version "21.0.13.1" look like IPs; skip them
           if grep -rnIE '\b([0-9]{1,3}\.){3}[0-9]{1,3}\b|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.(com|net|org|io|in)\b|/home/[a-z]' \
                --exclude-dir=.git --exclude-dir=.github --exclude-dir=.mvn --exclude-dir=target --exclude=brand-icons.js . \
-             | grep -vE 'version "[0-9.]+"' ; then
+             | grep -vE 'version "[0-9.]+"|git@github\.com' ; then
             echo "Possible personal data"; exit 1; fi
           echo "clean"
 
@@ -65,12 +65,17 @@ jobs:
 
       - name: Images in docs exist and every image is used
         run: |
-          bad=0
-          docs=$(git ls-files '*.md')
-          for p in $(grep -ohE 'images/[A-Za-z0-9_./-]+\.png' $docs | sort -u); do
-            [ -f "$p" ] || { echo "missing $p"; bad=1; }
+          # image links are relative to the markdown file that uses them (each part folder has its own images/)
+          bad=0; used=$(mktemp)
+          for md in $(git ls-files '*.md'); do
+            d=$(dirname "$md")
+            for p in $(grep -ohE '\(([.][.]/)*images/[A-Za-z0-9_./-]+\.png\)|src="([.][.]/)*images/[A-Za-z0-9_./-]+\.png"' "$md" | grep -oE '([.][.]/)*images/[A-Za-z0-9_./-]+\.png'); do
+              f=$(realpath -m --relative-to=. "$d/$p")
+              [ -f "$f" ] || { echo "missing $f (in $md)"; bad=1; }
+              echo "$f" >> "$used"
+            done
           done
-          for f in $(git ls-files 'images/*.png'); do
-            grep -qF "$f" $docs || { echo "unused $f"; bad=1; }
+          for f in $(git ls-files '*.png' | grep '/images/\|^images/' | grep -v '^images/banners/\|^docs/'); do
+            grep -qxF "$f" "$used" || { echo "unused $f"; bad=1; }
           done
           exit $bad

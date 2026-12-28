@@ -13,15 +13,26 @@
 
 ---
 
+## 📁 What's in this folder
+
+| File | What it is |
+|---|---|
+| [`code/install-jenkins.sh`](code/install-jenkins.sh) | the EC2 user data script: Java 21, Git and Jenkins LTS on Amazon Linux 2023 |
+| [`images/`](images/) | screenshots from the recorded run |
+
+🎬 Watch the video, then follow the steps below. Every command is here, in the same order as on screen.
+
+---
+
 ## 1. Read the script
 
 ```bash
 git clone https://github.com/simplynadaf/devsecops-by-sarvar-nadaf.git
 cd devsecops-by-sarvar-nadaf
-cat jenkins/user-data/install-jenkins.sh
+cat 01-jenkins-on-aws/code/install-jenkins.sh
 ```
 
-[`user-data/install-jenkins.sh`](user-data/install-jenkins.sh) does four things: patch the OS and install Java 21 and Git, add the official Jenkins LTS repo, install and start Jenkins, then wait until it answers on 8080. Everything it prints goes to `/var/log/jenkins-install.log`.
+[`code/install-jenkins.sh`](code/install-jenkins.sh) does four things: patch the OS and install Java 21 and Git, add the official Jenkins LTS repo, install and start Jenkins, then wait until it answers on 8080. Everything it prints goes to `/var/log/jenkins-install.log`.
 
 ## 2. Launch the server (EC2 console)
 
@@ -33,7 +44,7 @@ cat jenkins/user-data/install-jenkins.sh
 
 | | |
 |---|---|
-| ![User data with the script pasted](../images/jenkins-on-aws/01-user-data.png) | ![Only SSH is open](../images/jenkins-on-aws/02-only-ssh-open.png) |
+| ![User data with the script pasted](images/01-user-data.png) | ![Only SSH is open](images/02-only-ssh-open.png) |
 | <sub>The script goes into User data.</sub> | <sub>Only SSH is open. Remember this.</sub> |
 
 ## 3. Break it on purpose
@@ -42,7 +53,7 @@ Open `http://<public-ip>:8080`. The page spins, then `ERR_CONNECTION_TIMED_OUT` 
 
 A **timeout** means packets are dropped on the way (security group or network ACL). **Connection refused** would mean they arrived but nothing listens. Here the security group only allows SSH.
 
-![Timed out on port 8080](../images/jenkins-on-aws/03-timeout-on-purpose.png)
+![Timed out on port 8080](images/03-timeout-on-purpose.png)
 
 ## 4. Fix it
 
@@ -52,7 +63,7 @@ For a lesson that runs a few minutes this is fine; the setup wizard is locked be
 
 | | |
 |---|---|
-| ![Inbound rule for 8080](../images/jenkins-on-aws/04-inbound-rule-8080.png) | ![Unlock Jenkins](../images/jenkins-on-aws/05-unlock-jenkins.png) |
+| ![Inbound rule for 8080](images/04-inbound-rule-8080.png) | ![Unlock Jenkins](images/05-unlock-jenkins.png) |
 | <sub>One rule fixes it.</sub> | <sub>Jenkins asks for its one-time password.</sub> |
 
 ## 5. Unlock Jenkins
@@ -76,7 +87,7 @@ Paste the password, **Continue, Install suggested plugins**, create your admin u
 
 | | |
 |---|---|
-| ![Jenkins is ready](../images/jenkins-on-aws/06-jenkins-ready.png) | ![Jenkins dashboard](../images/jenkins-on-aws/07-jenkins-dashboard.png) |
+| ![Jenkins is ready](images/06-jenkins-ready.png) | ![Jenkins dashboard](images/07-jenkins-dashboard.png) |
 | <sub>Setup complete.</sub> | <sub>A clean dashboard, ready for pipelines.</sub> |
 
 ## 6. Stop the server
@@ -98,4 +109,4 @@ Paste the password, **Continue, Install suggested plugins**, create your admin u
 
 ## Next
 
-GitHub to Jenkins with a webhook: every push starts a build from the [`Jenkinsfile`](../Jenkinsfile).
+[Part 2: a private GitHub repo to Jenkins](../02-git-webhooks/README.md). GitHub App, Elastic IP, webhook and deploy key.

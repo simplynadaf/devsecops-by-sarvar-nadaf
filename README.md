@@ -48,7 +48,7 @@ Two things in one repo:
 | `app/` | Spring Boot 4.2.1 site on Java 21, Maven wrapper, 30 unit and web tests |
 | `app/src/main/resources/content/` | All course content as JSON: parts, tools, stages, environments, glossary, FAQ |
 | `app/src/main/resources/static/` | The front end: no framework, no build step, strict Content-Security-Policy |
-| `jenkins/user-data/install-jenkins.sh` | EC2 user data that installs Jenkins on Amazon Linux 2023 (the first hands-on part) |
+| `01-jenkins-on-aws/`, `02-git-webhooks/`, ... | One folder per part: the step by step lesson (`README.md`), its code (`code/`) and screenshots from the recorded run (`images/`) |
 | `Jenkinsfile` | The pipeline. It starts small and grows one stage per part |
 | `docs/` | Brand source for the cover and banners |
 
@@ -112,6 +112,15 @@ flowchart LR
 
 ---
 
+**Follow along, part by part** (every part folder has the lesson, the code and screenshots from the recorded video):
+
+| Part | Folder | What you build |
+|---|---|---|
+| 1 | [`01-jenkins-on-aws`](01-jenkins-on-aws/README.md) | Jenkins LTS on EC2 with one user data script; break port 8080 and fix it |
+| 2 | [`02-git-webhooks`](02-git-webhooks/README.md) | A private repo to Jenkins: GitHub App, Elastic IP, webhook (405 on purpose), deploy key, PR #1 |
+| 3 | [`03-gitleaks`](03-gitleaks/README.md) | A Secret scan stage with Gitleaks, a fake key that fails the build, a pre-commit hook, PR #2 |
+| 4 | [`04-maven`](04-maven/README.md) | CI friendly versions, Version and Build stages, the jar archived, PR #3, release v1.0.4 |
+
 <img src="images/banners/04-curriculum.png" alt="The Curriculum" width="100%">
 
 ## 🗺️ The Curriculum
@@ -119,8 +128,8 @@ flowchart LR
 | Module | Parts |
 |---|---|
 | **Foundations** | Course intro and a safe AWS setup |
-| **CI foundations** | [Jenkins on AWS with user data](jenkins/README.md) · Git, branching and webhooks · Stop leaked secrets with Gitleaks |
-| **Build and code quality** | Maven build and versioning · Unit testing with JUnit, Mockito and JaCoCo · SonarQube and the Quality Gate · OWASP Dependency-Check · Nexus artifact repository |
+| **CI foundations** | [Jenkins on AWS with user data](01-jenkins-on-aws/README.md) · [A private GitHub repo to Jenkins: GitHub App and webhooks](02-git-webhooks/README.md) · [Stop leaked secrets with Gitleaks](03-gitleaks/README.md) |
+| **Build and code quality** | [Maven build and versioning](04-maven/README.md) · Unit testing with JUnit, Mockito and JaCoCo · SonarQube and the Quality Gate · OWASP Dependency-Check · Nexus artifact repository |
 | **Containers and supply chain** | Docker images done right, with Hadolint · Trivy image scanning and SBOMs · Signing images with Cosign |
 | **Platform and environments** | Terraform and Checkov: EKS as code · Secrets and least privilege · Helm and dev, preprod, prod · Deploy to EKS from Jenkins |
 | **Testing a running app** | Playwright end-to-end tests · Load testing with k6 · OWASP ZAP security scan |
@@ -190,7 +199,10 @@ Every part has a planned failure (a leaked key, a failed Quality Gate, a critica
 │       ├── main/java/com/sarvarnadaf/devsecops/{api,content,web}/
 │       ├── main/resources/{content,static}/
 │       └── test/java/...                  30 tests
-├── jenkins/user-data/install-jenkins.sh
+├── 01-jenkins-on-aws/                     lesson README, code/install-jenkins.sh, images/
+├── 02-git-webhooks/                       lesson README, code/Jenkinsfile, images/
+├── 03-gitleaks/                           lesson README, code/ (stage, pre-commit hook), images/
+├── 04-maven/                              lesson README, code/ (stages, pom changes), images/
 ├── Jenkinsfile
 ├── docs/                                  brand.html, render.py
 └── images/                                cover, banners, screenshots

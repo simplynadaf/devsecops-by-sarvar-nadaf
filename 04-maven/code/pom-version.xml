@@ -1,0 +1,8 @@
+<!-- Part 4: the two changes in app/pom.xml -->
+
+<!-- 1. The project version comes from outside (CI friendly version) -->
+<version>${revision}</version>
+
+<!-- 2. Inside <properties>, right under <java.version>: a default for developers -->
+<!-- Our version. Jenkins sets it per build: -Drevision=1.0.BUILD_NUMBER -->
+<revision>1.0.0-SNAPSHOT</revision>

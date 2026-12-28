@@ -1,0 +1,4 @@
+#!/bin/sh
+# Before every commit: scan only the staged changes for secrets
+# Install: cp 03-gitleaks/code/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+exec gitleaks git --pre-commit --redact --staged --verbose
