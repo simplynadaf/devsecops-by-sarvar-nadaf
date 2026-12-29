@@ -11,11 +11,11 @@ pipeline {
   }
 
   stages {
-    stage('Checkout') {
+    stage('SCM Checkout') {
       steps { checkout scm }
     }
 
-    stage('Secret scan') {
+    stage('Gitleaks Secret Scan') {
       // Gitleaks, pinned version + pinned SHA-256: if the download ever changes, the build stops
       environment {
         GITLEAKS_VERSION = '8.30.1'
@@ -38,7 +38,7 @@ pipeline {
       }
     }
 
-    stage('Version') {
+    stage('Set Version') {
       // main = a release candidate, 1.0.<build>. Branches and pull requests = snapshots nobody ships.
       steps {
         script {
@@ -48,7 +48,7 @@ pipeline {
       }
     }
 
-    stage('Unit tests') {
+    stage('Unit Tests & Coverage') {
       // JUnit 5 + Mockito, then JaCoCo; the 80% line coverage gate is in the pom, so Maven fails the build below it
       steps {
         dir('app') {
@@ -65,7 +65,27 @@ pipeline {
       }
     }
 
-    stage('Build') {
+    stage('SonarQube SAST Analysis') {
+      // SonarQube reads the code, the test results and the JaCoCo coverage from the stage above
+      steps {
+        dir('app') {
+          withSonarQubeEnv('sonarqube') {
+            sh './mvnw -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar -Dsonar.projectKey=devsecops-course-site -Drevision=$APP_VERSION'
+          }
+        }
+      }
+    }
+
+    stage('SonarQube Quality Gate') {
+      // wait for SonarQube's verdict (sent by its webhook); a failed gate stops the pipeline here
+      steps {
+        timeout(time: 5, unit: 'MINUTES') {
+          waitForQualityGate abortPipeline: true
+        }
+      }
+    }
+
+    stage('Maven Build') {
       // compile and package the jar, stamped with our version
       steps {
         dir('app') {
