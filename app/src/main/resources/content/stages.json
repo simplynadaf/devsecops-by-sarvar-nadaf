@@ -41,7 +41,8 @@
     "summary": "SonarQube reviews the code and applies the Quality Gate.",
     "shiftLeft": "Security hotspots are found in the source.",
     "tools": [
-      "sonarqube"
+      "sonarqube",
+      "semgrep"
     ]
   },
   {
@@ -95,7 +96,8 @@
     "tools": [
       "terraform",
       "checkov",
-      "external-secrets"
+      "external-secrets",
+      "prowler"
     ]
   },
   {
@@ -131,7 +133,9 @@
     "summary": "Kyverno admits only signed, compliant pods.",
     "shiftLeft": "The rules hold even outside the pipeline.",
     "tools": [
-      "kyverno"
+      "kyverno",
+      "falco",
+      "kubescape"
     ]
   },
   {
@@ -155,7 +159,8 @@
       "prometheus",
       "grafana",
       "loki",
-      "telegram"
+      "telegram",
+      "defectdojo"
     ]
   }
 ]

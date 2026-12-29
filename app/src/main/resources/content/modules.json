@@ -22,7 +22,7 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/course-intro-and-aws-setup"
+        "codePath": ""
       }
     ]
   },
@@ -35,70 +35,76 @@
         "slug": "jenkins-on-aws",
         "number": 1,
         "title": "Jenkins on AWS with user data",
-        "summary": "Launch one EC2 server in the console whose user-data script installs Jenkins, then configure it as code.",
-        "goal": "A working Jenkins server you can rebuild in minutes.",
+        "summary": "Launch one EC2 server in the AWS console with a user data script that installs Jenkins on the first boot, then unlock it and create the admin user.",
+        "goal": "A working Jenkins server you can rebuild from one script.",
         "learn": [
-          "Launching EC2 from the console with a user-data script",
-          "Unlocking Jenkins and installing plugins",
-          "Jenkins Configuration as Code (JCasC)",
-          "Your first pipeline from a Jenkinsfile"
+          "Launching EC2 in Mumbai (ap-south-1) from the console",
+          "A user data script that installs Java 21 and Jenkins LTS",
+          "Security groups and the port 8080 inbound rule",
+          "EC2 Instance Connect from the browser, no key file",
+          "Unlocking Jenkins, plugins and the admin user"
         ],
         "tools": [
           "jenkins"
         ],
-        "breakIt": "Block port 8080 in the security group, watch the page fail, then read and fix the rule.",
-        "cost": "Jenkins EC2 server only. Stop it when you finish.",
-        "status": "planned",
+        "breakIt": "Open Jenkins before port 8080 is allowed, watch the page time out, then add the inbound rule.",
+        "cost": "Jenkins EC2 server only (t3.medium, about $0.045 an hour while it runs). Stop it when you finish.",
+        "status": "published",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/jenkins-on-aws"
+        "codePath": "01-jenkins-on-aws"
       },
       {
         "slug": "git-and-webhooks",
         "number": 2,
-        "title": "Git, branching and webhooks",
-        "summary": "Branches, pull requests and a protected main branch, with GitHub triggering Jenkins on every push.",
-        "goal": "Every push starts the pipeline automatically.",
+        "title": "A private GitHub repo, Jenkins and webhooks",
+        "summary": "Connect a private repo to Jenkins the enterprise way: a GitHub App, an Elastic IP, a webhook and a deploy key, then pull request #1.",
+        "goal": "Every push to the private repo builds by itself, and Jenkins reports back on the pull request.",
         "learn": [
-          "A simple branching strategy",
-          "Protecting main with required checks",
-          "GitHub webhook to Jenkins"
+          "An Elastic IP so the server keeps its address",
+          "A GitHub App with three least privilege permissions",
+          "A Multibranch Pipeline that finds every branch and pull request",
+          "A webhook, and why the trailing slash matters",
+          "A deploy key so the server can push",
+          "Branch, pull request, green checks and squash merge"
         ],
         "tools": [
           "git",
           "github",
           "jenkins"
         ],
-        "breakIt": "Push straight to main and watch branch protection reject it.",
-        "cost": "Jenkins EC2 server only. Stop it when you finish.",
-        "status": "planned",
+        "breakIt": "Scan a private repo with no login, then send the webhook without its trailing slash and read the 405.",
+        "cost": "Jenkins EC2 server only (t3.medium, about $0.045 an hour while it runs). Stop it when you finish.",
+        "status": "recording",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/git-and-webhooks"
+        "codePath": "02-git-webhooks"
       },
       {
         "slug": "gitleaks-secret-scanning",
         "number": 3,
         "title": "Stop leaked secrets with Gitleaks",
-        "summary": "Catch passwords and keys before they ever leave your laptop, and again in the pipeline.",
-        "goal": "No secret can reach the repository unnoticed.",
+        "summary": "A Secret scan stage with Gitleaks, pinned by version and SHA-256, plus a pre-commit hook that stops leaks before the commit exists.",
+        "goal": "No secret reaches the repository unnoticed, and the pipeline stops at the first gate.",
         "learn": [
-          "Why leaked keys are found by bots in minutes",
-          "Gitleaks as a pre-commit hook",
-          "Gitleaks as a pipeline stage",
-          "What to do if a key does leak"
+          "Gitleaks 8.30.1 pinned by version and checksum",
+          "Scanning the whole git history with redacted output",
+          "Reading a finding: rule, file, line and commit",
+          "Why a pushed key is burned and must be rotated",
+          "git push --force-with-lease, on your own branch only",
+          "A Gitleaks pre-commit hook"
         ],
         "tools": [
           "gitleaks",
           "git",
           "jenkins"
         ],
-        "breakIt": "Commit a fake AWS key and watch Gitleaks block it.",
-        "cost": "Jenkins EC2 server only. Stop it when you finish.",
-        "status": "planned",
+        "breakIt": "Push a fake AWS key, watch the build stop with leaks found: 2, then remove it the right way.",
+        "cost": "Jenkins EC2 server only (t3.medium, about $0.045 an hour while it runs). Stop it when you finish.",
+        "status": "recording",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/gitleaks-secret-scanning"
+        "codePath": "03-gitleaks"
       }
     ]
   },
@@ -110,36 +116,39 @@
       {
         "slug": "maven-build",
         "number": 4,
-        "title": "Maven build and versioning",
-        "summary": "How Maven builds the app, and how every build gets a traceable version.",
-        "goal": "A repeatable build with a version tied to its commit.",
+        "title": "Maven build, versioning and releases",
+        "summary": "The Maven wrapper, CI friendly versions with ${revision}, Version and Build stages in Jenkins, and the first GitHub release.",
+        "goal": "Every build has its own version, Jenkins keeps the jar, and a release points to the exact artifact.",
         "learn": [
-          "The Maven lifecycle in plain words",
-          "Dependencies and the pom.xml",
-          "Semantic versioning and Git tags"
+          "The Maven wrapper pins Maven 3.9.16",
+          "CI friendly versions with ${revision}",
+          "SNAPSHOT on branches, 1.0.<build> on main",
+          "Archiving the jar with a fingerprint",
+          "Tagging and publishing a GitHub release"
         ],
         "tools": [
           "maven",
           "jenkins"
         ],
-        "breakIt": "Break the pom.xml and read Maven's error.",
-        "cost": "Jenkins EC2 server only. Stop it when you finish.",
-        "status": "planned",
+        "breakIt": "Use ${revision} with no default and read: 'version' must be a constant version.",
+        "cost": "Jenkins EC2 server only (t3.medium, about $0.045 an hour while it runs). Stop it when you finish.",
+        "status": "recording",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/maven-build"
+        "codePath": "04-maven"
       },
       {
         "slug": "unit-testing",
         "number": 5,
         "title": "Unit testing with JUnit, Mockito and JaCoCo",
-        "summary": "Write real unit tests, fake dependencies with Mockito, and enforce a coverage minimum.",
-        "goal": "A failing test or low coverage stops the build.",
+        "summary": "Real unit tests with JUnit 5 and Mockito, a JaCoCo coverage report in Jenkins, and a gate that stops the build.",
+        "goal": "A failing test or low coverage stops the build before a jar is made.",
         "learn": [
           "Writing a good unit test",
-          "Mocks and when to use them",
-          "Coverage reports in Jenkins",
-          "The 80% coverage gate"
+          "Mocks with Mockito, and when to use them",
+          "JaCoCo coverage in Jenkins with the Coverage plugin",
+          "Coverage thresholds that fail the build",
+          "Reading test results per build"
         ],
         "tools": [
           "junit",
@@ -148,12 +157,12 @@
           "maven",
           "jenkins"
         ],
-        "breakIt": "Break a test on purpose and watch the build stop.",
-        "cost": "Jenkins EC2 server only. Stop it when you finish.",
-        "status": "planned",
+        "breakIt": "Break one test on purpose: 1 of 31 fails and the Build stage is skipped.",
+        "cost": "Jenkins EC2 server only (t3.medium, about $0.045 an hour while it runs). Stop it when you finish.",
+        "status": "recording",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/unit-testing"
+        "codePath": "05-unit-tests"
       },
       {
         "slug": "sonarqube-quality-gate",
@@ -175,11 +184,34 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/sonarqube-quality-gate"
+        "codePath": ""
+      },
+      {
+        "slug": "semgrep-sast",
+        "number": 7,
+        "title": "Semgrep: find security bugs in our own code",
+        "summary": "Static analysis (SAST) that reads our Java code for injection, weak crypto and unsafe patterns, as a pipeline stage.",
+        "goal": "Known insecure code patterns never reach main.",
+        "learn": [
+          "SAST in plain words",
+          "Semgrep Community Edition rules for Java",
+          "Reading a finding and fixing the code",
+          "Failing the build on new findings"
+        ],
+        "tools": [
+          "semgrep",
+          "jenkins"
+        ],
+        "breakIt": "Add a SQL query built from user input, watch Semgrep flag it, then fix it with a prepared statement.",
+        "cost": "Jenkins EC2 server only (t3.medium, about $0.045 an hour while it runs). Stop it when you finish.",
+        "status": "planned",
+        "videoUrl": "",
+        "articleUrl": "",
+        "codePath": ""
       },
       {
         "slug": "owasp-dependency-check",
-        "number": 7,
+        "number": 8,
         "title": "OWASP Dependency-Check",
         "summary": "Find vulnerable libraries in the app before attackers do.",
         "goal": "Any library with a CVSS score of 7 or more fails the build.",
@@ -198,11 +230,11 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/owasp-dependency-check"
+        "codePath": ""
       },
       {
         "slug": "nexus-artifacts",
-        "number": 8,
+        "number": 9,
         "title": "Nexus artifact repository",
         "summary": "Store every tested build, so you can always redeploy the exact same file.",
         "goal": "Versioned JARs published from the pipeline.",
@@ -221,7 +253,7 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/nexus-artifacts"
+        "codePath": ""
       }
     ]
   },
@@ -232,7 +264,7 @@
     "parts": [
       {
         "slug": "docker-and-hadolint",
-        "number": 9,
+        "number": 10,
         "title": "Docker images done right, with Hadolint",
         "summary": "A small, multi-stage, non-root image, with the Dockerfile linted before every build.",
         "goal": "A production-ready image the pipeline builds on every commit.",
@@ -252,11 +284,11 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/docker-and-hadolint"
+        "codePath": ""
       },
       {
         "slug": "trivy-image-scanning",
-        "number": 10,
+        "number": 11,
         "title": "Trivy image scanning and SBOMs",
         "summary": "Scan the image for known vulnerabilities and keep a software bill of materials.",
         "goal": "No image with a fixable CRITICAL vulnerability ships.",
@@ -275,11 +307,11 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/trivy-image-scanning"
+        "codePath": ""
       },
       {
         "slug": "cosign-image-signing",
-        "number": 11,
+        "number": 12,
         "title": "Signing images with Cosign",
         "summary": "Prove that every image came from your pipeline and was never changed.",
         "goal": "Every pushed image is signed by its digest.",
@@ -298,7 +330,7 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/cosign-image-signing"
+        "codePath": ""
       }
     ]
   },
@@ -309,7 +341,7 @@
     "parts": [
       {
         "slug": "terraform-and-checkov",
-        "number": 12,
+        "number": 13,
         "title": "Terraform and Checkov: EKS as code",
         "summary": "Build the VPC, EKS cluster and database server with Terraform, scanned by Checkov first.",
         "goal": "The whole platform created and destroyed with one command.",
@@ -329,11 +361,11 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/terraform-and-checkov"
+        "codePath": ""
       },
       {
         "slug": "secrets-and-least-privilege",
-        "number": 13,
+        "number": 14,
         "title": "Secrets and least privilege",
         "summary": "Secrets in AWS Secrets Manager, synced into Kubernetes, and no long-lived keys anywhere.",
         "goal": "No password in Git, and no access key on any machine.",
@@ -352,11 +384,11 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/secrets-and-least-privilege"
+        "codePath": ""
       },
       {
         "slug": "helm-and-environments",
-        "number": 14,
+        "number": 15,
         "title": "Helm and dev, preprod, prod",
         "summary": "One chart, three environments: see exactly what changes between them.",
         "goal": "The same image runs in all three environments with different values.",
@@ -374,11 +406,11 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/helm-and-environments"
+        "codePath": ""
       },
       {
         "slug": "deploy-to-eks",
-        "number": 15,
+        "number": 16,
         "title": "Deploy to EKS from Jenkins",
         "summary": "Jenkins deploys the signed image to dev, then preprod, with health checks and rollback.",
         "goal": "A push to main ends with the new version live in dev.",
@@ -398,7 +430,7 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/deploy-to-eks"
+        "codePath": ""
       }
     ]
   },
@@ -409,7 +441,7 @@
     "parts": [
       {
         "slug": "playwright-e2e",
-        "number": 16,
+        "number": 17,
         "title": "Playwright end-to-end tests",
         "summary": "Real browser tests against preprod, with reports and traces in Jenkins.",
         "goal": "A broken user journey blocks promotion to prod.",
@@ -427,11 +459,11 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/playwright-e2e"
+        "codePath": ""
       },
       {
         "slug": "k6-load-testing",
-        "number": 17,
+        "number": 18,
         "title": "Load testing with k6",
         "summary": "How many users can the site handle? Find out in preprod, not in prod.",
         "goal": "Performance thresholds are part of the pipeline.",
@@ -449,11 +481,11 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/k6-load-testing"
+        "codePath": ""
       },
       {
         "slug": "owasp-zap-dast",
-        "number": 18,
+        "number": 19,
         "title": "OWASP ZAP security scan",
         "summary": "Attack the running site like a hacker would, before it reaches prod.",
         "goal": "No high-risk finding reaches production.",
@@ -471,18 +503,18 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/owasp-zap-dast"
+        "codePath": ""
       }
     ]
   },
   {
-    "id": "production",
-    "title": "Production and GitOps",
-    "summary": "Guard the cluster, release safely, and watch everything.",
+    "id": "runtime-security",
+    "title": "Guard rails and runtime security",
+    "summary": "Policies at the door, eyes inside the cluster, and a posture score for the cluster and the AWS account.",
     "parts": [
       {
         "slug": "kyverno-policies",
-        "number": 19,
+        "number": 20,
         "title": "Kyverno: only signed images run",
         "summary": "Cluster rules that hold even if someone skips the pipeline.",
         "goal": "Unsigned or non-compliant pods are rejected.",
@@ -501,11 +533,67 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/kyverno-policies"
+        "codePath": ""
       },
       {
+        "slug": "falco-runtime-security",
+        "number": 21,
+        "title": "Falco: runtime security with alerts to Telegram",
+        "summary": "Watch what containers do while they run, and get an alert the moment someone opens a shell inside one.",
+        "goal": "Suspicious behaviour in the cluster is detected in seconds, not weeks.",
+        "learn": [
+          "Runtime security vs scanning",
+          "Falco rules and what they watch",
+          "Sending alerts to Telegram",
+          "Tuning noisy rules"
+        ],
+        "tools": [
+          "falco",
+          "telegram",
+          "kubernetes"
+        ],
+        "breakIt": "Open a shell inside a running pod and watch the alert arrive on the phone.",
+        "cost": "Tools are free and open source. Pay only for the servers while they run.",
+        "status": "planned",
+        "videoUrl": "",
+        "articleUrl": "",
+        "codePath": ""
+      },
+      {
+        "slug": "kubescape-and-prowler",
+        "number": 22,
+        "title": "Kubescape and Prowler: cluster and AWS posture",
+        "summary": "Score the Kubernetes cluster against the NSA framework with Kubescape, and the AWS account against best practices with Prowler.",
+        "goal": "Misconfigurations in the cluster and the account are found and fixed before an attacker finds them.",
+        "learn": [
+          "Posture management in plain words",
+          "Kubescape frameworks and the compliance score",
+          "Prowler checks for the AWS account",
+          "Fixing the top findings"
+        ],
+        "tools": [
+          "kubescape",
+          "prowler",
+          "kubernetes",
+          "aws-eks"
+        ],
+        "breakIt": "Run a privileged pod, watch the Kubescape score drop below the threshold, then fix it.",
+        "cost": "Tools are free and open source. Pay only for the servers while they run.",
+        "status": "planned",
+        "videoUrl": "",
+        "articleUrl": "",
+        "codePath": ""
+      }
+    ]
+  },
+  {
+    "id": "production",
+    "title": "Production and GitOps",
+    "summary": "Release safely with GitOps and canaries, migrate the database, watch everything, and track every finding.",
+    "parts": [
+      {
         "slug": "argocd-gitops",
-        "number": 20,
+        "number": 23,
         "title": "Argo CD: GitOps promotion to prod",
         "summary": "Jenkins builds, Argo CD deploys. Prod only changes through Git.",
         "goal": "Promotion to prod is a reviewed commit with a manual approval.",
@@ -524,11 +612,11 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/argocd-gitops"
+        "codePath": ""
       },
       {
         "slug": "argo-rollouts-canary",
-        "number": 21,
+        "number": 24,
         "title": "Canary releases with Argo Rollouts",
         "summary": "Release to 10% of users first, and roll back automatically if errors go up.",
         "goal": "Bad releases stop themselves.",
@@ -546,11 +634,11 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/argo-rollouts-canary"
+        "codePath": ""
       },
       {
         "slug": "monitoring-and-alerts",
-        "number": 22,
+        "number": 25,
         "title": "Monitoring: Prometheus, Grafana, Loki and Telegram",
         "summary": "Metrics, dashboards, logs and alerts to your phone.",
         "goal": "You know something is wrong before your users do.",
@@ -571,11 +659,11 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/monitoring-and-alerts"
+        "codePath": ""
       },
       {
         "slug": "database-migrations",
-        "number": 23,
+        "number": 26,
         "title": "Database changes across environments",
         "summary": "PostgreSQL on EC2 and Flyway migrations moving from dev to preprod to prod.",
         "goal": "Schema changes are versioned, tested and promoted like code.",
@@ -594,7 +682,30 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/database-migrations"
+        "codePath": ""
+      },
+      {
+        "slug": "defectdojo-findings",
+        "number": 27,
+        "title": "DefectDojo: every finding in one dashboard",
+        "summary": "Send the reports from Gitleaks, Semgrep, Dependency-Check, Trivy and ZAP into DefectDojo, so the team sees one list of findings.",
+        "goal": "One place to triage, track and close every security finding.",
+        "learn": [
+          "Vulnerability management in plain words",
+          "Importing scan reports through the API",
+          "Deduplication and triage",
+          "Tracking findings over time"
+        ],
+        "tools": [
+          "defectdojo",
+          "jenkins"
+        ],
+        "breakIt": "Import the same report twice and see deduplication at work.",
+        "cost": "DefectDojo runs on a second small EC2 server for this part only. Stop it when you finish.",
+        "status": "planned",
+        "videoUrl": "",
+        "articleUrl": "",
+        "codePath": ""
       }
     ]
   },
@@ -605,7 +716,7 @@
     "parts": [
       {
         "slug": "full-pipeline-demo",
-        "number": 24,
+        "number": 28,
         "title": "The full pipeline, end to end",
         "summary": "One commit runs every stage live, from secret scan to canary in prod.",
         "goal": "See the whole system work together, including a failure and its fix.",
@@ -635,11 +746,11 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/full-pipeline-demo"
+        "codePath": ""
       },
       {
         "slug": "teardown-and-static-site",
-        "number": 25,
+        "number": 29,
         "title": "Teardown to $0, and the site goes static",
         "summary": "Destroy everything with Terraform, check the bill, and move this site to S3 and CloudFront.",
         "goal": "A $0 bill and a site that stays online for almost nothing.",
@@ -656,7 +767,7 @@
         "status": "planned",
         "videoUrl": "",
         "articleUrl": "",
-        "codePath": "parts/teardown-and-static-site"
+        "codePath": ""
       }
     ]
   }

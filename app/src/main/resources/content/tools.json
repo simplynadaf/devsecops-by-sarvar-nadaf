@@ -784,5 +784,135 @@
         "fix": "Send any message to the bot first; bots cannot start a chat with you."
       }
     ]
+  },
+  {
+    "id": "semgrep",
+    "name": "Semgrep",
+    "category": "Static analysis (SAST)",
+    "stage": "analyse",
+    "licence": "LGPL-2.1",
+    "website": "https://semgrep.dev",
+    "what": "Semgrep Community Edition reads your source code and matches it against rules for security bugs, like SQL built from user input or weak cryptography.",
+    "why": "SonarQube looks at overall code quality. Semgrep focuses on security patterns in our own code, and its rules are short and easy to read and write.",
+    "gate": "Any finding from the security rule set fails the pipeline.",
+    "config": {
+      "lang": "bash",
+      "file": "terminal / Jenkinsfile",
+      "code": "semgrep scan --config p/java --config p/owasp-top-ten --error --sarif --output semgrep.sarif app/src"
+    },
+    "errors": [
+      {
+        "problem": "Too many findings on day one",
+        "fix": "Start with one rule set, fix or triage what it finds, then add more."
+      },
+      {
+        "problem": "A finding is a false positive",
+        "fix": "Add a nosemgrep comment on that line with the reason, so the next reviewer understands it."
+      }
+    ]
+  },
+  {
+    "id": "falco",
+    "name": "Falco",
+    "category": "Runtime security",
+    "stage": "guard",
+    "licence": "Apache-2.0",
+    "website": "https://falco.org",
+    "what": "Falco watches the system calls of running containers and raises an alert when something suspicious happens, like a shell opened inside a container.",
+    "why": "Scanners check code and images before they run. Falco catches what happens after deploy, when an attacker is already inside.",
+    "gate": "Critical Falco alerts go straight to Telegram, so a human looks within minutes.",
+    "config": {
+      "lang": "yaml",
+      "file": "falco rules",
+      "code": "- rule: Shell in a container\n  desc: Someone opened a shell inside a running container\n  condition: spawned_process and container and proc.name in (bash, sh)\n  output: \"Shell in container (user=%user.name pod=%k8s.pod.name cmd=%proc.cmdline)\"\n  priority: CRITICAL"
+    },
+    "errors": [
+      {
+        "problem": "Falco pod fails to start: driver error",
+        "fix": "Use the modern eBPF driver (driver.kind=modern_ebpf in the Helm values), which needs no kernel module."
+      },
+      {
+        "problem": "Too many alerts",
+        "fix": "Tune the rule conditions or add exceptions for known, expected processes."
+      }
+    ]
+  },
+  {
+    "id": "kubescape",
+    "name": "Kubescape",
+    "category": "Cluster posture",
+    "stage": "guard",
+    "licence": "Apache-2.0",
+    "website": "https://kubescape.io",
+    "what": "Kubescape scans the Kubernetes cluster and its YAML against frameworks like NSA and MITRE, and gives a compliance score with the controls that failed.",
+    "why": "One privileged pod or missing resource limit can open the whole cluster. Kubescape finds these misconfigurations before an attacker does.",
+    "gate": "A framework score below 80 fails the pipeline.",
+    "config": {
+      "lang": "bash",
+      "file": "terminal / Jenkinsfile",
+      "code": "kubescape scan framework nsa --compliance-threshold 80 --format junit --output kubescape.xml"
+    },
+    "errors": [
+      {
+        "problem": "The score is lower than expected",
+        "fix": "Open the failed controls and fix the top ones first, usually privileged containers and missing limits."
+      },
+      {
+        "problem": "Cannot reach the cluster",
+        "fix": "Check that the kubeconfig points to the right cluster and context."
+      }
+    ]
+  },
+  {
+    "id": "prowler",
+    "name": "Prowler",
+    "category": "Cloud posture",
+    "stage": "provision",
+    "licence": "Apache-2.0",
+    "website": "https://prowler.com",
+    "what": "Prowler checks your AWS account against security best practices and frameworks like CIS, and reports every failed check.",
+    "why": "A secure pipeline in an insecure account is not secure. Prowler finds public buckets, missing MFA and open security groups.",
+    "gate": "Critical and high findings are fixed or accepted with a reason before going to prod.",
+    "config": {
+      "lang": "bash",
+      "file": "terminal",
+      "code": "prowler aws -f ap-south-1 --severity critical high -M html json-ocsf"
+    },
+    "errors": [
+      {
+        "problem": "AccessDenied on some checks",
+        "fix": "Run Prowler with a read only role that has the SecurityAudit and ViewOnlyAccess policies."
+      },
+      {
+        "problem": "The scan takes a long time",
+        "fix": "Limit it to the regions you use with -f, and to the severities you care about."
+      }
+    ]
+  },
+  {
+    "id": "defectdojo",
+    "name": "DefectDojo",
+    "category": "Vulnerability management",
+    "stage": "observe",
+    "licence": "BSD-3-Clause",
+    "website": "https://defectdojo.com",
+    "what": "DefectDojo collects the reports from all our scanners in one place, removes duplicates, and tracks every finding until it is fixed.",
+    "why": "Six scanners means six reports in six formats. DefectDojo gives the team one list to triage, assign and close.",
+    "gate": "Every pipeline run uploads its reports, so nothing found is ever lost.",
+    "config": {
+      "lang": "bash",
+      "file": "Jenkinsfile",
+      "code": "curl -X POST \"$DD_URL/api/v2/import-scan/\" \\\n  -H \"Authorization: Token $DD_TOKEN\" \\\n  -F scan_type=\"Gitleaks Scan\" \\\n  -F engagement=\"$DD_ENGAGEMENT\" \\\n  -F file=@gitleaks-report.json"
+    },
+    "errors": [
+      {
+        "problem": "403 from the API",
+        "fix": "The API token is wrong or belongs to a user without permission on that product."
+      },
+      {
+        "problem": "Duplicate findings after every run",
+        "fix": "Import into the same engagement, or use reimport-scan so DefectDojo updates instead of adding."
+      }
+    ]
   }
 ]

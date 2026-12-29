@@ -4,7 +4,7 @@
   "summary": "A free, hands-on course for beginners. Every part adds one stage to a real pipeline, uses only open-source tools, breaks something on purpose, and fixes it on screen. The site you are reading is the app the pipeline ships.",
   "outcomes": [
     "Build a CI/CD pipeline in Jenkins from an empty server",
-    "Add security at every stage: secrets, code, dependencies, images, infrastructure and runtime",
+    "Add security at every stage: secrets, code, dependencies, images, infrastructure, runtime and posture",
     "Run one app in dev, preprod and prod, and promote it safely",
     "Deploy to Amazon EKS with Helm, Argo CD and canary releases",
     "Monitor it all and get alerts on your phone"
@@ -29,8 +29,8 @@
   ],
   "instructor": {
     "name": "Sarvar Nadaf",
-    "role": "Cloud Architect at Deloitte, AWS Community Builder",
-    "bio": "Cloud Architect at Deloitte, working on AWS, DevOps and AI. Technical writer and AWS Community Builder who loves turning complex cloud topics into simple, hands-on lessons.",
+    "role": "AWS Community Builder",
+    "bio": "AWS Community Builder and technical writer who works on AWS, DevOps and AI, and loves turning complex cloud topics into simple, hands-on lessons.",
     "links": [
       {
         "label": "YouTube",
@@ -58,11 +58,15 @@
       },
       {
         "label": "Facebook",
-        "url": "https://www.facebook.com/buildwithsarvar"
+        "url": "https://www.facebook.com/61597673197019/"
       },
       {
         "label": "Website",
         "url": "https://sarvarnadaf.com"
+      },
+      {
+        "label": "AWS Builder",
+        "url": "https://builder.aws.com/community/@sarvar"
       }
     ]
   }
