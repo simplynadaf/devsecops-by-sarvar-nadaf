@@ -28,6 +28,13 @@ site:
 course:
   content-location: classpath:content
 
+# Live pipeline view: read-only Jenkins user + API token, set per environment. Empty URL = show the last receipt.
+jenkins:
+  url: ${JENKINS_URL:}
+  user: ${JENKINS_USER:}
+  token: ${JENKINS_TOKEN:}
+  job: ${JENKINS_JOB:job/devsecops/job/main}
+
 management:
   endpoints:
     web:
