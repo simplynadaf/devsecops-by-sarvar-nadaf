@@ -15,13 +15,13 @@ public class SonarPractice {
 
     // Vulnerability: DES is a weak, broken cipher
     public byte[] encryptOld(byte[] data) throws Exception {
-        Cipher cipher = Cipher.getInstance("DES");
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         return cipher.getAlgorithm().getBytes();
     }
 
     // Vulnerability: an old TLS version
     public SSLContext oldTls() throws Exception {
-        return SSLContext.getInstance("TLSv1");
+        return SSLContext.getInstance("TLSv1.3");
     }
 
     // Bug: integer division, the result loses its decimals
