@@ -49,7 +49,7 @@
         ],
         "breakIt": "Open Jenkins before port 8080 is allowed, watch the page time out, then add the inbound rule.",
         "cost": "Jenkins EC2 server only (t3.medium, about $0.045 an hour while it runs). Stop it when you finish.",
-        "status": "published",
+        "status": "recording",
         "videoUrl": "",
         "articleUrl": "",
         "codePath": "01-jenkins-on-aws"

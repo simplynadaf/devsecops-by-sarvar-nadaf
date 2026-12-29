@@ -7,11 +7,40 @@
   "date": "2026-12-27",
   "result": "SUCCESS",
   "stages": [
-    { "name": "Checkout", "tool": "git", "detail": "code checked out once" },
-    { "name": "Secret scan", "tool": "gitleaks", "detail": "no leaks found" },
-    { "name": "Version", "tool": "maven", "detail": "v1.0.5" },
-    { "name": "Unit tests", "tool": "junit", "detail": "31 of 31 passed" },
-    { "name": "Coverage gate", "tool": "jacoco", "detail": "line 94.74%, branch 92.59%" },
-    { "name": "Build", "tool": "maven", "detail": "jar archived, fingerprinted" }
+    {
+      "name": "Checkout",
+      "tool": "git",
+      "detail": "code checked out once"
+    },
+    {
+      "name": "Secret scan",
+      "tool": "gitleaks",
+      "detail": "no leaks found"
+    },
+    {
+      "name": "Version",
+      "tool": "maven",
+      "detail": "v1.0.5"
+    },
+    {
+      "name": "Unit tests",
+      "tool": "junit",
+      "detail": "31 of 31 passed"
+    },
+    {
+      "name": "Coverage gate",
+      "tool": "jacoco",
+      "detail": "line 94.74%, branch 92.59%"
+    },
+    {
+      "name": "Build",
+      "tool": "maven",
+      "detail": "jar archived, fingerprinted"
+    }
+  ],
+  "gates": [
+    "code",
+    "build",
+    "test"
   ]
 }

@@ -1,7 +1,7 @@
 {
   "title": "DevSecOps by Sarvar Nadaf",
   "tagline": "Build a production-grade DevSecOps pipeline on AWS, from the first commit to a canary in prod.",
-  "summary": "A free, hands-on course for beginners. Every part adds one stage to a real pipeline, uses only open-source tools, breaks something on purpose, and fixes it on screen. The site you are reading is the app the pipeline ships.",
+  "summary": "A free, hands-on course for beginners. Every part adds one stage to a real pipeline, uses only open-source tools, breaks something on purpose, and fixes it on screen. The pipeline ships a live app, so you watch every change you push go through every gate.",
   "outcomes": [
     "Build a CI/CD pipeline in Jenkins from an empty server",
     "Add security at every stage: secrets, code, dependencies, images, infrastructure, runtime and posture",
