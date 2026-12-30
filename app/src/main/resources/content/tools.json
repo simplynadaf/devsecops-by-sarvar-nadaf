@@ -238,20 +238,28 @@
     "website": "https://owasp.org/www-project-dependency-check/",
     "what": "Dependency-Check compares every library the app uses with public vulnerability databases (CVEs).",
     "why": "Most of an app's code comes from libraries. A vulnerable library is a vulnerable app.",
-    "gate": "Any library with a CVSS score of 7 or more fails the build.",
+    "gate": "-DfailBuildOnCVSS=7: any vulnerability scoring 7 or more (High or Critical) fails the OWASP Dependency Check stage, and nothing after it runs.",
     "config": {
-      "lang": "bash",
-      "file": "terminal / Jenkinsfile",
-      "code": "mvn -B org.owasp:dependency-check-maven:check \\\n    -DfailBuildOnCVSS=7 \\\n    -DnvdApiKey=$NVD_API_KEY"
+      "lang": "groovy",
+      "file": "Jenkinsfile (OWASP Dependency Check stage)",
+      "code": "withCredentials([string(credentialsId: 'nvd-api-key', variable: 'NVD_API_KEY')]) {\n  sh '''./mvnw -B -ntp org.owasp:dependency-check-maven:13.1.0:check -Drevision=$APP_VERSION \\\n       -DnvdApiKeyEnvironmentVariable=NVD_API_KEY -DdataDirectory=$JENKINS_HOME/dependency-check-data \\\n       -DfailBuildOnCVSS=7 -Dformats=HTML,XML'''\n}\n// post { always { dependencyCheckPublisher pattern: 'app/target/dependency-check-report.xml' } }"
     },
     "errors": [
       {
-        "problem": "First run takes very long",
-        "fix": "It downloads the whole vulnerability database. Use a free NVD API key and cache the data folder between builds."
+        "problem": "NVD Returned Status Code: 429 on the first run",
+        "fix": "No NVD API key, so the NVD rate limits the download. Get a free key and store it as a Jenkins Secret text credential."
+      },
+      {
+        "problem": "Every build downloads the whole database again",
+        "fix": "Keep the data outside the workspace: -DdataDirectory=$JENKINS_HOME/dependency-check-data."
+      },
+      {
+        "problem": "A stack trace and 'Findings exceed configured thresholds'",
+        "fix": "That is stopBuild: true on dependencyCheckPublisher. Keep the gate in Maven (-DfailBuildOnCVSS=7) and publish without stopBuild."
       },
       {
         "problem": "A false positive fails the build",
-        "fix": "Suppress that exact CVE in a suppression XML file with a comment explaining why."
+        "fix": "Suppress that exact CVE in a suppression XML file with the reason, reviewed in a pull request."
       }
     ]
   },
