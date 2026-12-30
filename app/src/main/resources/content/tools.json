@@ -206,22 +206,26 @@
     "stage": "analyse",
     "licence": "LGPL-3.0 (Community Build)",
     "website": "https://www.sonarsource.com/open-source-editions/",
-    "what": "SonarQube reads the source code and finds bugs, security hotspots, code smells and duplicated code, without running it.",
+    "what": "SonarQube reads the source code and finds bugs, vulnerabilities, code smells and duplicated code, without running it. It also shows test coverage from JaCoCo.",
     "why": "It is an automatic code reviewer that never gets tired, and its Quality Gate gives a clear pass or fail.",
     "gate": "The pipeline waits for the Quality Gate and aborts if it fails.",
     "config": {
       "lang": "groovy",
       "file": "Jenkinsfile",
-      "code": "stage('SonarQube') {\n  steps { withSonarQubeEnv('sonar') { dir('app') { sh 'mvn -B sonar:sonar' } } }\n}\nstage('Quality Gate') {\n  steps { timeout(time: 5, unit: 'MINUTES') { waitForQualityGate abortPipeline: true } }\n}"
+      "code": "stage('SonarQube SAST Analysis') {\n  steps {\n    dir('app') {\n      withSonarQubeEnv('sonarqube') {\n        sh './mvnw -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar -Dsonar.projectKey=devsecops-course-site -Drevision=$APP_VERSION'\n      }\n    }\n  }\n}\nstage('SonarQube Quality Gate') {\n  steps {\n    timeout(time: 5, unit: 'MINUTES') { waitForQualityGate abortPipeline: true }\n  }\n}"
     },
     "errors": [
       {
-        "problem": "Quality Gate waits forever",
-        "fix": "Add a webhook in SonarQube pointing to http://<jenkins>:8080/sonarqube-webhook/."
+        "problem": "Quality Gate stage waits until the timeout",
+        "fix": "Add a webhook in SonarQube to Jenkins' public IP: http://<jenkins>:8080/sonarqube-webhook/ (trailing slash), with the same secret in both."
       },
       {
         "problem": "SonarQube container exits on start",
-        "fix": "Raise vm.max_map_count: sudo sysctl -w vm.max_map_count=524288."
+        "fix": "Raise vm.max_map_count to 524288 in /etc/sysctl.d/99-sonarqube.conf and run sudo sysctl --system."
+      },
+      {
+        "problem": "The gate passes on the very first analysis",
+        "fix": "The default Sonar way gate only checks new code. Add your own gate with conditions on overall code."
       }
     ]
   },
