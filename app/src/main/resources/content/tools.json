@@ -798,16 +798,24 @@
     "website": "https://semgrep.dev",
     "what": "Semgrep Community Edition reads your source code and matches it against rules for security bugs, like SQL built from user input or weak cryptography.",
     "why": "SonarQube looks at overall code quality. Semgrep focuses on security patterns in our own code, and its rules are short and easy to read and write.",
-    "gate": "Any finding from the security rule set fails the pipeline.",
+    "gate": "Semgrep runs with --error: any blocking finding fails the Semgrep SAST Scan stage, and nothing after it runs.",
     "config": {
       "lang": "bash",
-      "file": "terminal / Jenkinsfile",
-      "code": "semgrep scan --config p/java --config p/owasp-top-ten --error --sarif --output semgrep.sarif app/src"
+      "file": "Jenkinsfile (Semgrep SAST Scan stage)",
+      "code": "python3.11 -m venv .tools/semgrep\n.tools/semgrep/bin/pip install \"semgrep==1.190.0\"\n.tools/semgrep/bin/semgrep scan --config p/java --config .semgrep/devsecops-rules.yml \\\n  --metrics=off --error --sarif-output=semgrep.sarif app/src"
     },
     "errors": [
       {
-        "problem": "Too many findings on day one",
-        "fix": "Start with one rule set, fix or triage what it finds, then add more."
+        "problem": "Semgrep will not install: needs Python 3.10 or newer",
+        "fix": "Amazon Linux 2023 ships Python 3.9. Install python3.11 (sudo dnf install -y python3.11) and create the virtualenv with it."
+      },
+      {
+        "problem": "git add -A stages hundreds of megabytes",
+        "fix": "The tool folder was not ignored. Add .tools/ and semgrep.sarif to .gitignore."
+      },
+      {
+        "problem": "No Semgrep report on a failed build",
+        "fix": "Warnings NG skips failed builds by default: use recordIssues(enabledForFailure: true, ...)."
       },
       {
         "problem": "A finding is a false positive",
