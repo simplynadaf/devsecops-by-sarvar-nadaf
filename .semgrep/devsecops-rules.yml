@@ -1,0 +1,7 @@
+# Our own Semgrep rules. A rule looks like the code it finds.
+rules:
+  - id: no-insecure-random
+    languages: [java]
+    severity: ERROR
+    message: java.util.Random is predictable. Use java.security.SecureRandom for tokens, passwords and keys.
+    pattern: new java.util.Random(...)

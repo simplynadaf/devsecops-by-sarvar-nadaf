@@ -18,3 +18,7 @@ target/
 .terraform/
 *.tfstate
 *.tfstate.*
+
+# tools downloaded by the pipeline and their reports
+.tools/
+semgrep.sarif
