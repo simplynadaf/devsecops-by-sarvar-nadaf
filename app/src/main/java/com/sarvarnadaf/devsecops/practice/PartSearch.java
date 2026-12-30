@@ -1,9 +1,9 @@
 package com.sarvarnadaf.devsecops.practice;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,10 +18,12 @@ public class PartSearch {
 
     public List<String> byTitle(String title) throws SQLException {
         List<String> found = new ArrayList<>();
-        try (Statement st = db.createStatement();
-             ResultSet rs = st.executeQuery("SELECT slug FROM parts WHERE title = '" + title + "'")) {
-            while (rs.next()) {
-                found.add(rs.getString("slug"));
+        try (PreparedStatement st = db.prepareStatement("SELECT slug FROM parts WHERE title = ?")) {
+            st.setString(1, title);
+            try (ResultSet rs = st.executeQuery()) {
+                while (rs.next()) {
+                    found.add(rs.getString("slug"));
+                }
             }
         }
         return found;
