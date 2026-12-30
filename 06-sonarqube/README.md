@@ -7,7 +7,7 @@
 | ⏱️ Time | about 30 minutes (a long one, watch at 1.5x or 2x if you like) |
 | 💰 Cost | two t3.medium servers in ap-south-1 (Jenkins from part 1 and the new SonarQube server), $0.0448 per hour each, plus a 30 GiB gp3 disk. Stop both when you are done |
 | 🎯 Result | `SCM Checkout, Gitleaks Secret Scan, Set Version, Unit Tests & Coverage, SonarQube SAST Analysis, SonarQube Quality Gate, Maven Build` on every build. A failed gate stops the pipeline before the jar is built |
-| 🧰 Needs | the state from [part 5](../README.md): unit tests and JaCoCo coverage on main, the clone on the Jenkins server |
+| 🧰 Needs | the state from [part 5](../05-unit-tests/README.md): unit tests and JaCoCo coverage on main, the clone on the Jenkins server |
 
 **Measured in the recorded run:** SonarQube Community Build 26.12.0.136340 with PostgreSQL 18 (Docker), Jenkins 2.580.3 LTS, SonarQube Scanner plugin 2.19.1, sonar-maven-plugin 5.9.0.7382, Java 21. First analysis: 4 bugs, 3 vulnerabilities, 13 code smells, 83.3% coverage, 3.9% duplications, 32 unit tests. Our strict gate failed build #2 on 4 conditions, and Maven Build never ran. After the fix and a tuned gate: build #3 passed with 0 vulnerabilities and security rating A. Pull request #5 squash merged, main build #6 green with all seven stages (Unit Tests & Coverage 29 s, SonarQube SAST Analysis 21 s, Quality Gate 202 ms).
 
