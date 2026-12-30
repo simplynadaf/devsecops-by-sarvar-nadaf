@@ -268,24 +268,28 @@
     "name": "Nexus Repository",
     "category": "Artifact repository",
     "stage": "package",
-    "licence": "Free Community Edition",
+    "licence": "Free Community Edition (Eclipse Public License)",
     "website": "https://www.sonatype.com/products/sonatype-nexus-repository",
     "what": "Nexus stores every versioned build (the JAR), and caches libraries from the internet.",
     "why": "You can always redeploy or roll back to the exact file that was tested, and builds keep working even if the internet is slow.",
     "gate": "Release versions can never be overwritten.",
     "config": {
-      "lang": "bash",
-      "file": "terminal / Jenkinsfile",
-      "code": "# publishes app/target/*.jar to the repository set in <distributionManagement>\nmvn -B deploy -DskipTests -s settings.xml"
+      "lang": "groovy",
+      "file": "Jenkinsfile",
+      "code": "stage('Nexus Publish') {\n  steps {\n    dir('app') {\n      withCredentials([usernamePassword(credentialsId: 'nexus-deployer', usernameVariable: 'NEXUS_USER', passwordVariable: 'NEXUS_PASS')]) {\n        sh './mvnw -B -s ../ci/maven-settings.xml deploy -DskipTests -Drevision=$APP_VERSION -Dnexus.url=$NEXUS_URL'\n      }\n    }\n  }\n}"
     },
     "errors": [
       {
-        "problem": "401 Unauthorized on deploy",
-        "fix": "The credentials in settings.xml are wrong or missing. Load them from Jenkins credentials."
+        "problem": "The server freezes right after starting Nexus",
+        "fix": "Out of memory. Nexus needs about 4 GB with its default settings; SonarQube and Nexus together need an 8 GiB server (t3.large). Set -Xms2g -Xmx2g -XX:MaxDirectMemorySize=2g."
       },
       {
-        "problem": "400 'Repository does not allow updating assets'",
-        "fix": "That release version already exists. Bump the version."
+        "problem": "401 Unauthorized on deploy",
+        "fix": "The server id in settings.xml must match the repository id in distributionManagement, and the login comes from the Jenkins credential."
+      },
+      {
+        "problem": "'cannot be updated as asset already exists and redeploy is not allowed'",
+        "fix": "That release version already exists, and releases are immutable. Make a new version."
       }
     ]
   },
