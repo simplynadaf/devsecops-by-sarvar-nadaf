@@ -549,6 +549,6 @@ Fix the remaining 3 bugs and 13 code smells in `SonarPractice.java`, push, and w
 
 ## Next
 
-Part 7: **Semgrep**, a second pair of eyes on our own code, with security rules written by the community.
+[Part 7](../07-semgrep/README.md): **Semgrep**, a second pair of eyes on our own code, with security rules written by the community.
 
 📺 Video and ✍️ article links are in the YouTube description. Questions? Comment on the video.
