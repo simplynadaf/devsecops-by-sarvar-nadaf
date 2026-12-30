@@ -387,6 +387,6 @@ EC2 console, select `jenkins-server` and `sonarqube-server`, **Instance state, S
 
 ## Next
 
-Part 8: **OWASP Dependency-Check**. Our own code is only half the story: the libraries we use can have known vulnerabilities too.
+Part 8: **[OWASP Dependency-Check](../08-dependency-check/README.md)**. Our own code is only half the story: the libraries we use can have known vulnerabilities too.
 
 📺 Video and ✍️ article links are in the YouTube description. Questions? Comment on the video.

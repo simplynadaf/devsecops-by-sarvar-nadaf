@@ -123,6 +123,7 @@ flowchart LR
 | 5 | [`05-unit-tests`](05-unit-tests/README.md) | A Mockito unit test, a Unit tests stage with JUnit and JaCoCo coverage in Jenkins, a removed security header fails a test, git revert, PR #4 |
 | 6 | [`06-sonarqube`](06-sonarqube/README.md) | SonarQube 26.12 + PostgreSQL on its own EC2, our own profile and DevSecOps Quality Gate, the gate fails the pipeline, fix and tune, clear stage names, PR #5 |
 | 7 | [`07-semgrep`](07-semgrep/README.md) | Semgrep 1.190.0 as its own stage after Gitleaks, the community Java rules plus our own rule, findings in Jenkins with Warnings NG, SQL injection fails the pipeline in seconds, prepared statement + test, PR #6 |
+| 8 | [`08-dependency-check`](08-dependency-check/README.md) | OWASP Dependency-Check 13.1.0 (SCA) as its own stage after Set Version, a free NVD API key as a Jenkins secret, every vulnerability by severity in Jenkins, Log4Shell (Log4j 2.14.1) fails the pipeline, upgrade to 2.26.1, PR #7 |
 
 <img src="images/banners/04-curriculum.png" alt="The Curriculum" width="100%">
 
@@ -132,7 +133,7 @@ flowchart LR
 |---|---|
 | **Foundations** | Course intro and a safe AWS setup |
 | **CI foundations** | [Jenkins on AWS with user data](01-jenkins-on-aws/README.md) · [A private GitHub repo to Jenkins: GitHub App and webhooks](02-git-webhooks/README.md) · [Stop leaked secrets with Gitleaks](03-gitleaks/README.md) |
-| **Build and code quality** | [Maven build and versioning](04-maven/README.md) · [Unit testing with JUnit, Mockito and JaCoCo](05-unit-tests/README.md) · [SonarQube and the Quality Gate](06-sonarqube/README.md) · [Semgrep SAST](07-semgrep/README.md) · OWASP Dependency-Check · Nexus artifact repository |
+| **Build and code quality** | [Maven build and versioning](04-maven/README.md) · [Unit testing with JUnit, Mockito and JaCoCo](05-unit-tests/README.md) · [SonarQube and the Quality Gate](06-sonarqube/README.md) · [Semgrep SAST](07-semgrep/README.md) · [OWASP Dependency-Check](08-dependency-check/README.md) · Nexus artifact repository |
 | **Containers and supply chain** | Docker images done right, with Hadolint · Trivy image scanning and SBOMs · Signing images with Cosign |
 | **Platform and environments** | Terraform and Checkov: EKS as code · Secrets and least privilege · Helm and dev, preprod, prod · Deploy to EKS from Jenkins |
 | **Testing a running app** | Playwright end-to-end tests · Load testing with k6 · OWASP ZAP security scan |
@@ -209,6 +210,7 @@ Every part has a planned failure (a leaked key, a failed Quality Gate, a critica
 ├── 05-unit-tests/                         lesson README, code/ (unit test, Jenkinsfile), images/
 ├── 06-sonarqube/                          lesson README, code/ (stages, practice code, solution), images/
 ├── 07-semgrep/                            lesson README, code/ (stage, rule, vulnerable and fixed code, test), images/
+├── 08-dependency-check/                  lesson README, code/ (stage, Jenkinsfile, vulnerable and fixed Log4j), images/
 ├── Jenkinsfile
 ├── docs/                                  brand.html, render.py
 └── images/                                cover, banners, screenshots
