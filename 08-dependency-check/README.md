@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| ⏱️ Time | about 17 minutes (watch at 1.5x or 2x if you like) |
+| ⏱️ Time | about 13 minutes (watch at 1.5x or 2x if you like) |
 | 💰 Cost | the two t3.medium servers from part 6 (Jenkins and SonarQube) in ap-south-1, $0.0448 per hour each while they run. The NVD API key and Dependency-Check are free. Stop both servers when you finish |
 | 🎯 Result | `SCM Checkout, Gitleaks Secret Scan, Semgrep SAST Scan, Set Version, OWASP Dependency Check, Unit Tests & Coverage, SonarQube SAST Analysis, SonarQube Quality Gate, Maven Build` on every build. A library with a CVSS score of 7 or more stops the pipeline before the tests, SonarQube and the build |
 | 🧰 Needs | the state from [part 7](../07-semgrep/README.md): Semgrep on main, both servers with their Elastic IPs, and a free [NVD API key](https://nvd.nist.gov/developers/request-an-api-key) |
