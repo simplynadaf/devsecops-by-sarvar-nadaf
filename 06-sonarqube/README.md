@@ -13,6 +13,18 @@
 
 ---
 
+## 📸 Proof from the recording
+
+Every screenshot in this lesson is a frame from the real recorded run on 29 Dec 2026, nothing staged.
+
+| | |
+|---|---|
+| ![SonarQube status UP](images/10-status-up.png)<br><sub>SonarQube 26.12.0.136340 says UP</sub> | ![Dashboard, first analysis](images/26-dashboard.png)<br><sub>First analysis: 4 bugs, 3 vulnerabilities, 13 code smells, 83.3% coverage</sub> |
+| ![Gate failed in Stage View](images/31-gate-failed.png)<br><sub>Build #2: the gate fails, Maven Build never runs</sub> | ![4 conditions failed](images/33-failed-conditions.png)<br><sub>SonarQube: 4 conditions failed</sub> |
+| ![Gate passed](images/36-gate-passed.png)<br><sub>Build #3: passed, 0 vulnerabilities, security A</sub> | ![main with seven stages](images/39-main-seven-stages.png)<br><sub>main build #6 after PR #5: all seven stages green</sub> |
+
+---
+
 ## 📁 What's in this folder
 
 | File | What it is |
