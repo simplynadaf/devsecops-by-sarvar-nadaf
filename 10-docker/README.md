@@ -366,7 +366,7 @@ Main builds with all thirteen stages. On main the version is a release, so build
 
 ## 11. Run the image and open the site
 
-The container listens on port 8090 on the server. In the EC2 console: Jenkins server, **Security**, its security group, **Edit inbound rules**, **Add rule**: Custom TCP, port **8090**, source `0.0.0.0/0` (our course keeps the network simple; in a company you would allow only your office or a load balancer).
+The container listens on port 8090 on the server. In the EC2 console: Jenkins server, **Security**, its security group, **Edit inbound rules**, **Add rule**: Custom TCP, port **8090**, source **Anywhere-IPv4** (our course keeps the network simple; in a company you would allow only your office or a load balancer).
 
 ![Port 8090](images/39-inbound-8090.png)
 
