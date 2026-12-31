@@ -9,7 +9,7 @@ COPY target/devsecops-course-site.jar app.jar
 RUN java -Djarmode=tools -jar app.jar extract --layers --destination extracted
 
 # Stage 2: the image we run. Only a Java runtime and our layers: no JDK, no Maven, no source code.
-FROM eclipse-temurin:latest
+FROM eclipse-temurin:21.0.13.1_2-jre-noble@sha256:24993b031606539deb2743c4623a63285995177fcabbf8f99378a241dddab5f7
 LABEL org.opencontainers.image.title="devsecops-course-site" \
       org.opencontainers.image.source="https://github.com/simplynadaf/devsecops-by-sarvar-nadaf" \
       org.opencontainers.image.licenses="MIT"
@@ -25,10 +25,6 @@ COPY --from=layers /build/extracted/snapshot-dependencies/ ./
 COPY --from=layers /build/extracted/application/ ./
 
 USER 10001:10001
-
-# need jq to debug the JSON health output
-USER root
-RUN apt-get update && apt-get install -y jq
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=30s --retries=3 \
   CMD ["sh", "-c", "curl -fsS http://localhost:8080/actuator/health/readiness || exit 1"]
