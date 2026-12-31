@@ -302,11 +302,11 @@
     "website": "https://www.docker.com",
     "what": "Docker packages the app and everything it needs to run into one image that runs the same everywhere.",
     "why": "The image tested in preprod is the exact same image that runs in prod.",
-    "gate": "The image builds from a pinned, small, non-root base.",
+    "gate": "The image builds from the tested jar, on a JRE base pinned by version and digest, runs as user 10001, and passes a smoke test.",
     "config": {
       "lang": "dockerfile",
       "file": "Dockerfile",
-      "code": "FROM eclipse-temurin:21-jdk AS build\nWORKDIR /src\nCOPY app/ .\nRUN ./mvnw -B -q package -DskipTests\n\nFROM eclipse-temurin:21-jre\nRUN useradd --system --uid 10001 app\nUSER 10001\nCOPY --from=build /src/target/devsecops-course-site.jar /app.jar\nEXPOSE 8080\nENTRYPOINT [\"java\", \"-jar\", \"/app.jar\"]"
+      "code": "# stage 1: split the tested jar into layers\nFROM eclipse-temurin:21.0.13.1_2-jre-noble@sha256:<digest> AS layers\nCOPY target/devsecops-course-site.jar app.jar\nRUN java -Djarmode=tools -jar app.jar extract --layers --destination extracted\n\n# stage 2: only a Java runtime and our layers, never root\nFROM eclipse-temurin:21.0.13.1_2-jre-noble@sha256:<digest>\nRUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app app\nCOPY --from=layers /build/extracted/dependencies/ ./\nCOPY --from=layers /build/extracted/application/ ./\nUSER 10001:10001\nENTRYPOINT [\"java\", \"-XX:MaxRAMPercentage=75\", \"-jar\", \"app.jar\"]"
     },
     "errors": [
       {
@@ -331,10 +331,18 @@
     "gate": "Any warning or error fails the stage.",
     "config": {
       "lang": "bash",
-      "file": "terminal / Jenkinsfile",
-      "code": "docker run --rm -i hadolint/hadolint < Dockerfile"
+      "file": "Jenkinsfile (Hadolint Dockerfile Lint stage)",
+      "code": "curl -fsSL -o .tools/hadolint https://github.com/hadolint/hadolint/releases/download/v2.20.0/hadolint-linux-x86_64\necho \"${HADOLINT_SHA256}  .tools/hadolint\" | sha256sum -c -\n.tools/hadolint --no-fail -f json app/Dockerfile > hadolint.json   # for the Warnings plugin\n.tools/hadolint --no-color --failure-threshold warning app/Dockerfile"
     },
     "errors": [
+      {
+        "problem": "DL3007 'Using latest is prone to errors'",
+        "fix": "Pin the base image to a release tag, and better, to its digest."
+      },
+      {
+        "problem": "DL3002 'Last USER should not be root'",
+        "fix": "Switch back to a normal user (USER 10001) after any step that needs root, or do not ship debug tools in the image."
+      },
       {
         "problem": "DL3008 'Pin versions in apt get install'",
         "fix": "Pin package versions, or document why not with an inline ignore comment."
