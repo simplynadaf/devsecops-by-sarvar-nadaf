@@ -343,7 +343,7 @@ docker pull sarvar04/devsecops-course-site:1.0.15
 
 ## 12. Stop both servers
 
-EC2 console, select both servers, **Instance state**, **Stop instance**. The Elastic IPs stay.
+EC2 console, filter **Instance state = running**, select both servers, **Instance state**, **Stop instance**. The Elastic IPs stay.
 
 ![Stopping](images/31-servers-stopping.png)
 
