@@ -22,3 +22,6 @@ target/
 # tools downloaded by the pipeline and their reports
 .tools/
 semgrep.sarif
+
+# flatten-maven-plugin output (the pom we publish to Nexus)
+.flattened-pom.xml
