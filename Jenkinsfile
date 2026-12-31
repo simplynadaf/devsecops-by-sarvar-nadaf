@@ -63,6 +63,30 @@ pipeline {
       }
     }
 
+    stage('Hadolint Dockerfile Lint') {
+      // Hadolint reads our Dockerfile before anything is built: unpinned images, root users, bad shell habits.
+      // Pinned version + pinned SHA-256, like Gitleaks. Any warning or error fails this stage
+      environment {
+        HADOLINT_VERSION = '2.20.0'
+        HADOLINT_SHA256  = 'dd80566ef40c34262073b2a01cef83e1d7c7aabafcc389723cc8e2d8a1688c3a'
+      }
+      steps {
+        sh '''
+          set -eu
+          mkdir -p .tools
+          curl -fsSL -o .tools/hadolint "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-x86_64"
+          echo "${HADOLINT_SHA256}  .tools/hadolint" | sha256sum -c -
+          chmod +x .tools/hadolint
+          .tools/hadolint --no-fail -f json app/Dockerfile > hadolint.json
+          .tools/hadolint --no-color --failure-threshold warning app/Dockerfile
+        '''
+      }
+      post {
+        // Warnings Next Generation plugin: every Hadolint finding with its rule and line, per build
+        always { recordIssues(enabledForFailure: true, tools: [hadoLint(pattern: 'hadolint.json')]) }
+      }
+    }
+
     stage('Set Version') {
       // main = a release candidate, 1.0.<build>. Branches and pull requests = snapshots nobody ships.
       steps {
@@ -156,6 +180,46 @@ pipeline {
             sh './mvnw -B -s ../ci/maven-settings.xml deploy -DskipTests -Drevision=$APP_VERSION -Dnexus.url=$NEXUS_URL'
           }
         }
+      }
+    }
+
+    stage('Docker Image Build') {
+      // the image is built from the jar that passed every stage above, tagged with the same version as in Nexus
+      steps {
+        dir('app') {
+          sh '''
+            set -eu
+            docker build -t devsecops-course-site:${APP_VERSION} \
+              --label org.opencontainers.image.version=${APP_VERSION} \
+              --label org.opencontainers.image.revision=$(git rev-parse HEAD) .
+            docker image ls devsecops-course-site
+          '''
+        }
+      }
+    }
+
+    stage('Container Smoke Test') {
+      // start the image the way production will: read-only filesystem, no Linux capabilities, no privilege escalation.
+      // It must answer as ready within 60 seconds, serve the home page, and run as a user that is not root
+      steps {
+        sh '''
+          set -eu
+          set +x   # print only our own messages, not every command
+          name="smoke-${BUILD_NUMBER}-$$"
+          trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
+          docker run -d --name "$name" --read-only --tmpfs /tmp --cap-drop ALL \
+            --security-opt no-new-privileges -e SITE_VERSION=${APP_VERSION} devsecops-course-site:${APP_VERSION}
+          for i in $(seq 1 60); do
+            if docker exec "$name" curl -fs http://localhost:8080/actuator/health/readiness; then echo; echo "Ready after ${i}s"; break; fi
+            if [ "$i" = 60 ]; then echo "Not ready after 60s"; docker logs "$name" | tail -50; exit 1; fi
+            sleep 1
+          done
+          docker exec "$name" curl -fsS -o /dev/null -w 'Home page: HTTP %{http_code}\\n' http://localhost:8080/
+          uid=$(docker exec "$name" id -u)
+          echo "Runs as user id: $uid"
+          if [ "$uid" = 0 ]; then echo "The container runs as root. Fix the USER in the Dockerfile"; exit 1; fi
+          docker stats --no-stream --format 'Memory: {{.MemUsage}}' "$name"
+        '''
       }
     }
   }
