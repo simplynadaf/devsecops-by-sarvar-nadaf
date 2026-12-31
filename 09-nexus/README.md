@@ -392,6 +392,22 @@ EC2, select `jenkins-server` and `sonarqube-server`, **Instance state**, **Stop 
 
 ---
 
+## 🖼️ More screenshots from the recording
+
+| | |
+|---|---|
+| ![Jar inside jenkins](images/02-jar-inside-jenkins.png)<br><sub>Jar inside jenkins</sub> | ![Disk before](images/04-disk-before.png)<br><sub>Disk before</sub> |
+| ![Df still 30G](images/09-df-still-30g.png)<br><sub>Df still 30G</sub> | ![Nexus default run](images/12-nexus-default-run.png)<br><sub>Nexus default run</sub> |
+| ![8gib after](images/16-8gib-after.png)<br><sub>8gib after</sub> | ![Nexus right sized](images/17-nexus-right-sized.png)<br><sub>Nexus right sized</sub> |
+| ![Nexus is up](images/18-nexus-is-up.png)<br><sub>Nexus is up</sub> | ![First admin password](images/20-first-admin-password.png)<br><sub>First admin password</sub> |
+| ![Version policy release](images/24-version-policy-release.png)<br><sub>Version policy release</sub> | ![Workspaces](images/31-workspaces.png)<br><sub>Workspaces</sub> |
+| ![Pom properties](images/33-pom-properties.png)<br><sub>Pom properties</sub> | ![Flatten plugin](images/35-flatten-plugin.png)<br><sub>Flatten plugin</sub> |
+| ![Nexus publish stage](images/37-nexus-publish-stage.png)<br><sub>Nexus publish stage</sub> | ![Push](images/39-push.png)<br><sub>Push</sub> |
+| ![Compare pr](images/42-compare-pr.png)<br><sub>Compare pr</sub> | ![Merged](images/44-merged.png)<br><sub>Merged</sub> |
+| ![Servers stopping](images/50-servers-stopping.png)<br><sub>Servers stopping</sub> |   |
+
+---
+
 ## ➡️ Next
 
 Part 10: Docker. We package the app as an image and lint the Dockerfile with Hadolint. Before that part I grow the Jenkins disk, because images need space.
