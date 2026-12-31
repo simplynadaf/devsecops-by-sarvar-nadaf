@@ -1,0 +1,3 @@
+# Send Docker only the tested jar: no source code, no build leftovers, no secrets by accident
+*
+!target/devsecops-course-site.jar
