@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| ⏱️ Time | about VIDEO_MIN minutes (watch at 1.5x or 2x if you like) |
+| ⏱️ Time | about 17 minutes (watch at 1.5x or 2x if you like) |
 | 💰 Cost | Jenkins on a t3.medium ($0.0448 per hour) and the tools server on a t3.large ($0.0896 per hour), in ap-south-1, only while they run. Growing the Jenkins disk from 8 to 30 GiB adds about $2.01 a month (22 GB of gp3 at $0.0912 per GB-month). Docker and Hadolint are free. Stop both servers when you finish |
 | 🎯 Result | thirteen stages: `SCM Checkout, Gitleaks Secret Scan, Semgrep SAST Scan, Hadolint Dockerfile Lint, Set Version, OWASP Dependency Check, Unit Tests & Coverage, SonarQube SAST Analysis, SonarQube Quality Gate, Maven Build, Nexus Publish, Docker Image Build, Container Smoke Test`. Every build makes an image `devsecops-course-site:<version>` with the same version as the jar in Nexus |
 | 🧰 Needs | the state from [part 9](../09-nexus/README.md): Nexus Publish on main, both servers with their Elastic IPs |
