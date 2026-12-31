@@ -234,6 +234,8 @@ pipeline {
         sh '''
           set -eu
           mkdir -p .tools
+          # /tmp is a small RAM disk on Amazon Linux 2023: Trivy's Java DB does not fit there
+          mkdir -p .tools/tmp && export TMPDIR="$PWD/.tools/tmp"
           curl -fsSL -o .tools/trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
           echo "${TRIVY_SHA256}  .tools/trivy.tgz" | sha256sum -c -
           tar -xzf .tools/trivy.tgz -C .tools trivy
