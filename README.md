@@ -135,7 +135,7 @@ flowchart LR
 | **Foundations** | Course intro and a safe AWS setup |
 | **CI foundations** | [Jenkins on AWS with user data](01-jenkins-on-aws/README.md) · [A private GitHub repo to Jenkins: GitHub App and webhooks](02-git-webhooks/README.md) · [Stop leaked secrets with Gitleaks](03-gitleaks/README.md) |
 | **Build and code quality** | [Maven build and versioning](04-maven/README.md) · [Unit testing with JUnit, Mockito and JaCoCo](05-unit-tests/README.md) · [SonarQube and the Quality Gate](06-sonarqube/README.md) · [Semgrep SAST](07-semgrep/README.md) · [OWASP Dependency-Check](08-dependency-check/README.md) · [Nexus artifact repository](09-nexus/README.md) |
-| **Containers and supply chain** | Docker images done right, with Hadolint · Trivy image scanning and SBOMs · Signing images with Cosign |
+| **Containers and supply chain** | Docker images done right, with Hadolint · Trivy image scanning and SBOMs, then only safe images pushed to Docker Hub · Signing images with Cosign |
 | **Platform and environments** | Terraform and Checkov: EKS as code · Secrets and least privilege · Helm and dev, preprod, prod · Deploy to EKS from Jenkins |
 | **Testing a running app** | Playwright end-to-end tests · Load testing with k6 · OWASP ZAP security scan |
 | **Production and GitOps** | Kyverno: only signed images run · Argo CD: GitOps promotion to prod · Canary releases with Argo Rollouts · Monitoring with Prometheus, Grafana, Loki and Telegram · Database changes across environments |
