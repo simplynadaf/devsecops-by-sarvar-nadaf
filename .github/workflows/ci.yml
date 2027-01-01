@@ -51,10 +51,9 @@ jobs:
       - name: No IPs, emails or home paths
         run: |
           # version strings like openjdk version "21.0.13.1" look like IPs; skip them
-          # network ranges (CIDRs like 10.20.0.0/16) in infra code are not personal data: skip them too
           if grep -rnIE '\b([0-9]{1,3}\.){3}[0-9]{1,3}\b|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.(com|net|org|io|in)\b|/home/[a-z]' \
                --exclude-dir=.git --exclude-dir=.github --exclude-dir=.mvn --exclude-dir=target --exclude=brand-icons.js . \
-             | grep -vE 'version "[0-9.]+"|git@github\.com|([0-9]{1,3}\.){3}[0-9]{1,3}/[0-9]{1,2}' ; then
+             | grep -vE 'version "[0-9.]+"|git@github\.com' ; then
             echo "Possible personal data"; exit 1; fi
           echo "clean"
 
