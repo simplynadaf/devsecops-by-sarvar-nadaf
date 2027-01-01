@@ -112,6 +112,7 @@ Each part folder is a complete lesson: every step and command from the video, th
 | 10 | [`10-docker`](10-docker/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | Docker 25 on the Jenkins server (disk grown 8 to 30 GiB online), a multi-stage Dockerfile pinned by digest with a non-root user and a health check, Hadolint 2.20.0 that catches `latest` and `USER root`, a hardened container smoke test, image 1.0.12 running our site, PR #9 |
 | 11 | [`11-trivy`](11-trivy/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | Trivy 0.77.0 pinned by SHA-256 scans the image, fails on fixable HIGH or CRITICAL, keeps a CycloneDX SBOM; two real fixes (`/tmp` is a RAM disk, HIGH in our base image's `login` and `passwd`); main pushes release 1.0.15 to Docker Hub, PR #10 |
 | 12 | [`12-cosign`](12-cosign/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | Cosign 3.1.7 pinned by SHA-256 signs the image main pushes, by digest, with a private key that only lives in Jenkins (and never in the log: `set +x`); the next stage verifies with `cosign.pub` from the repo; release 1.0.17 signed and verified, PR #12 |
+| 13 | [`13-terraform-checkov`](13-terraform-checkov/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | Terraform 1.17.3 builds a VPC, a private EKS 1.37 cluster on spot nodes, a Postgres server and an SSM jump box (71 resources, state in S3 with native locking, modules pinned by commit); Checkov 3.4.20 in the pipeline found 12 problems before anything existed, our own rule caught an open database the built-in ones missed; kubectl only from the jump box through Session Manager, PR #15 |
 
 ---
 
@@ -125,7 +126,7 @@ Each part folder is a complete lesson: every step and command from the video, th
 | **CI foundations** | [01 Jenkins on AWS with user data](01-jenkins-on-aws/README.md) · [02 A private GitHub repo, Jenkins and webhooks](02-git-webhooks/README.md) · [03 Stop leaked secrets with Gitleaks](03-gitleaks/README.md) |
 | **Build and code quality** | [04 Maven build, versioning and releases](04-maven/README.md) · [05 Unit testing with JUnit, Mockito and JaCoCo](05-unit-tests/README.md) · [06 SonarQube and the Quality Gate](06-sonarqube/README.md) · [07 Semgrep: find security bugs in our own code](07-semgrep/README.md) · [08 OWASP Dependency-Check: every library, checked](08-dependency-check/README.md) · [09 Nexus Repository: every tested jar gets a home](09-nexus/README.md) |
 | **Containers and supply chain** | [10 Docker images done right, with Hadolint](10-docker/README.md) · [11 Trivy image scanning, then Docker Hub](11-trivy/README.md) · [12 Signing images with Cosign](12-cosign/README.md) |
-| **Platform and environments** | 13 Terraform and Checkov: EKS as code · 14 Secrets and least privilege · 15 Helm and dev, preprod, prod · 16 Deploy to EKS from Jenkins |
+| **Platform and environments** | [13 Terraform and Checkov: EKS as code](13-terraform-checkov/README.md) · 14 Secrets and least privilege · 15 Helm and dev, preprod, prod · 16 Deploy to EKS from Jenkins |
 | **Testing a running app** | 17 Playwright end-to-end tests · 18 Load testing with k6 · 19 OWASP ZAP security scan |
 | **Guard rails and runtime security** | 20 Kyverno: only signed images run · 21 Falco: runtime security with alerts to Telegram · 22 Kubescape and Prowler: cluster and AWS posture |
 | **Production and GitOps** | 23 Argo CD: GitOps promotion to prod · 24 Canary releases with Argo Rollouts · 25 Monitoring: Prometheus, Grafana, Loki and Telegram · 26 Database changes across environments · 27 DefectDojo: every finding in one dashboard |
@@ -209,6 +210,7 @@ Every part has a planned failure (a leaked key, a failed Quality Gate, a critica
 ├── 10-docker/                            lesson README, code/ (Dockerfile, .dockerignore, Hadolint and Docker stages, teammate's broken Dockerfile, Jenkinsfile), screenshots/
 ├── 11-trivy/                             lesson README, code/ (Trivy and Docker Hub stages, Dockerfile with Ubuntu's fixed packages, Jenkinsfile), screenshots/
 ├── 12-cosign/                            lesson README, code/ (Cosign sign and verify stages, Jenkinsfile), screenshots/
+├── 13-terraform-checkov/                lesson README, code/ (Checkov IaC Scan stage, Jenkinsfile), screenshots/
 ├── Jenkinsfile
 ├── cosign.pub                             the public key that verifies our signed images (part 12)
 ├── docs/                                  brand.html, render.py
