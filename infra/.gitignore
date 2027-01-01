@@ -1,0 +1,6 @@
+# Terraform working files: never in Git (state lives in S3)
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+.external_modules/
