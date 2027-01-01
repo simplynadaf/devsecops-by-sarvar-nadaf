@@ -1,0 +1,32 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Sid": "Network", "Effect": "Allow", "Action": ["ec2:*"], "Resource": "*" },
+    { "Sid": "Kubernetes", "Effect": "Allow", "Action": ["eks:*"], "Resource": "*" },
+    { "Sid": "ReadOnlyLookups", "Effect": "Allow",
+      "Action": ["iam:Get*", "iam:List*", "sts:GetCallerIdentity", "kms:ListAliases", "logs:DescribeLogGroups", "ssm:GetParameter", "ssm:GetParameters"],
+      "Resource": "*" },
+    { "Sid": "OurRolesOnly", "Effect": "Allow",
+      "Action": ["iam:CreateRole", "iam:DeleteRole", "iam:TagRole", "iam:UntagRole", "iam:UpdateAssumeRolePolicy", "iam:PassRole",
+                 "iam:AttachRolePolicy", "iam:DetachRolePolicy", "iam:PutRolePolicy", "iam:DeleteRolePolicy",
+                 "iam:CreatePolicy", "iam:DeletePolicy", "iam:CreatePolicyVersion", "iam:DeletePolicyVersion", "iam:TagPolicy", "iam:UntagPolicy",
+                 "iam:CreateInstanceProfile", "iam:DeleteInstanceProfile", "iam:AddRoleToInstanceProfile", "iam:RemoveRoleFromInstanceProfile",
+                 "iam:TagInstanceProfile", "iam:UntagInstanceProfile"],
+      "Resource": ["arn:aws:iam::*:role/devsecops-*", "arn:aws:iam::*:policy/devsecops-*", "arn:aws:iam::*:instance-profile/devsecops-*"] },
+    { "Sid": "ClusterIdentityProvider", "Effect": "Allow",
+      "Action": ["iam:CreateOpenIDConnectProvider", "iam:DeleteOpenIDConnectProvider", "iam:TagOpenIDConnectProvider", "iam:UntagOpenIDConnectProvider", "iam:UpdateOpenIDConnectProviderThumbprint"],
+      "Resource": "arn:aws:iam::*:oidc-provider/oidc.eks.*" },
+    { "Sid": "ServiceLinkedRoles", "Effect": "Allow", "Action": "iam:CreateServiceLinkedRole", "Resource": "*",
+      "Condition": { "StringEquals": { "iam:AWSServiceName": ["eks.amazonaws.com", "eks-nodegroup.amazonaws.com", "autoscaling.amazonaws.com", "elasticloadbalancing.amazonaws.com"] } } },
+    { "Sid": "ClusterEncryptionKey", "Effect": "Allow",
+      "Action": ["kms:CreateKey", "kms:DescribeKey", "kms:GetKeyPolicy", "kms:PutKeyPolicy", "kms:GetKeyRotationStatus", "kms:EnableKeyRotation",
+                 "kms:ListResourceTags", "kms:TagResource", "kms:UntagResource", "kms:ScheduleKeyDeletion", "kms:CreateAlias", "kms:DeleteAlias",
+                 "kms:CreateGrant", "kms:ListGrants", "kms:RevokeGrant"],
+      "Resource": "*" },
+    { "Sid": "ControlPlaneLogs", "Effect": "Allow",
+      "Action": ["logs:CreateLogGroup", "logs:DeleteLogGroup", "logs:PutRetentionPolicy", "logs:ListTagsForResource", "logs:ListTagsLogGroup", "logs:TagResource", "logs:UntagResource", "logs:TagLogGroup"],
+      "Resource": "arn:aws:logs:*:*:log-group:/aws/eks/devsecops-*" },
+    { "Sid": "StateBucket", "Effect": "Allow", "Action": "s3:ListBucket", "Resource": "arn:aws:s3:::devsecops-by-sarvar-tfstate" },
+    { "Sid": "StateFiles", "Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"], "Resource": "arn:aws:s3:::devsecops-by-sarvar-tfstate/platform/*" }
+  ]
+}
