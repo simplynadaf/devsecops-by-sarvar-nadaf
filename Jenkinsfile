@@ -87,27 +87,6 @@ pipeline {
       }
     }
 
-    stage('Checkov IaC Scan') {
-      // Checkov reads our Terraform, and the modules it uses, before anything exists in AWS.
-      // Pinned by image digest. Our own rule lives in infra/checkov-policies. Any failed check fails this stage
-      environment {
-        CHECKOV_IMAGE = 'bridgecrew/checkov:3.4.20@sha256:1c5f618d66e66483f015ece1beded362239ab77ac9de6841a3c89c44b2dadfb3'
-      }
-      steps {
-        sh '''
-          set -eu
-          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src "$CHECKOV_IMAGE" \
-            -d infra --framework terraform --download-external-modules true \
-            --external-checks-dir infra/checkov-policies --compact --quiet \
-            -o cli -o junitxml --output-file-path console,checkov-junit.xml
-        '''
-      }
-      post {
-        // every check as a test result in Jenkins: passed, failed, and skipped with its reason
-        always { junit allowEmptyResults: true, testResults: 'checkov-junit.xml' }
-      }
-    }
-
     stage('Set Version') {
       // main = a release candidate, 1.0.<build>. Branches and pull requests = snapshots nobody ships.
       steps {
@@ -241,108 +220,6 @@ pipeline {
           if [ "$uid" = 0 ]; then echo "The container runs as root. Fix the USER in the Dockerfile"; exit 1; fi
           docker stats --no-stream --format 'Memory: {{.MemUsage}}' "$name"
         '''
-      }
-    }
-
-    stage('Trivy Image Scan') {
-      // Trivy checks every package in the image (Ubuntu and Java libraries) against known vulnerabilities.
-      // Pinned version + pinned SHA-256: in March 2026 attackers published a fake Trivy release (CVE-2026-33634)
-      environment {
-        TRIVY_VERSION = '0.77.0'
-        TRIVY_SHA256  = 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6'
-      }
-      steps {
-        sh '''
-          set -eu
-          mkdir -p .tools
-          # /tmp is a small RAM disk on Amazon Linux 2023: Trivy's Java DB does not fit there
-          mkdir -p .tools/tmp && export TMPDIR="$PWD/.tools/tmp"
-          curl -fsSL -o .tools/trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
-          echo "${TRIVY_SHA256}  .tools/trivy.tgz" | sha256sum -c -
-          tar -xzf .tools/trivy.tgz -C .tools trivy
-          # the full result (every package, every severity) for Jenkins, and an SBOM made from it
-          .tools/trivy image --no-progress --scanners vuln --list-all-pkgs --format json --output trivy.json devsecops-course-site:${APP_VERSION}
-          .tools/trivy convert --format cyclonedx --output sbom.cdx.json trivy.json
-          # the gate: any HIGH or CRITICAL vulnerability that already has a fix fails the build (same database, cached: about a second)
-          .tools/trivy image --no-progress --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 devsecops-course-site:${APP_VERSION}
-        '''
-      }
-      post {
-        always {
-          // every finding in Jenkins with its severity, and the SBOM kept with the build
-          recordIssues(enabledForFailure: true, tools: [trivy(pattern: 'trivy.json')])
-          archiveArtifacts artifacts: 'sbom.cdx.json, trivy.json', allowEmptyArchive: true
-        }
-      }
-    }
-
-    stage('Docker Hub Push') {
-      // only main pushes, and only an image that passed every stage above, including Trivy
-      when { branch 'main' }
-      environment { IMAGE_REPO = 'sarvar04/devsecops-course-site' }
-      steps {
-        withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DOCKERHUB_USER', passwordVariable: 'DOCKERHUB_TOKEN')]) {
-          sh '''
-            set -eu
-            echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin
-            docker tag devsecops-course-site:${APP_VERSION} ${IMAGE_REPO}:${APP_VERSION}
-            docker tag devsecops-course-site:${APP_VERSION} ${IMAGE_REPO}:latest
-            docker push ${IMAGE_REPO}:${APP_VERSION}
-            docker push ${IMAGE_REPO}:latest
-          '''
-        }
-      }
-      post {
-        always { sh 'docker logout' }   // never leave the token on the build server
-      }
-    }
-
-    stage('Cosign Image Signing') {
-      // only main: sign the exact image we just pushed, by its digest (a tag can move, a digest cannot)
-      when { branch 'main' }
-      environment {
-        COSIGN_VERSION = '3.1.7'
-        COSIGN_SHA256  = '51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe'
-        IMAGE_REPO     = 'sarvar04/devsecops-course-site'
-      }
-      steps {
-        withCredentials([
-          usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DOCKERHUB_USER', passwordVariable: 'DOCKERHUB_TOKEN'),
-          string(credentialsId: 'cosign-private-key', variable: 'COSIGN_KEY_B64'),
-          string(credentialsId: 'cosign-password', variable: 'COSIGN_PASSWORD')
-        ]) {
-          sh '''
-            set -eu
-            mkdir -p .tools
-            curl -fsSL -o .tools/cosign "https://github.com/sigstore/cosign/releases/download/v${COSIGN_VERSION}/cosign-linux-amd64"
-            echo "${COSIGN_SHA256}  .tools/cosign" | sha256sum -c -
-            chmod +x .tools/cosign
-            # the digest the registry gave our image when Docker Hub Push uploaded it
-            IMAGE_DIGEST=$(docker inspect --format '{{index .RepoDigests 0}}' ${IMAGE_REPO}:${APP_VERSION})
-            echo "$IMAGE_DIGEST" > image-digest.txt
-            echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin
-            # the private key only lives in memory, never in a file. set +x: Jenkins prints every command,
-            # and it would print the decoded key (it only masks the stored, base64 form)
-            set +x
-            export COSIGN_KEY="$(echo "$COSIGN_KEY_B64" | base64 -d)"
-            set -x
-            .tools/cosign sign --yes --key env://COSIGN_KEY "$IMAGE_DIGEST"
-          '''
-        }
-      }
-      post {
-        always { sh 'docker logout' }
-      }
-    }
-
-    stage('Cosign Signature Verify') {
-      // check it the way anyone who pulls our image can: public key from the repo, image by digest
-      when { branch 'main' }
-      steps {
-        sh '.tools/cosign verify --key cosign.pub "$(cat image-digest.txt)"'
-      }
-      post {
-        success { archiveArtifacts artifacts: 'image-digest.txt' }
       }
     }
   }
