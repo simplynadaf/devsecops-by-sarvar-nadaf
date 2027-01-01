@@ -110,6 +110,7 @@ Each part folder is a complete lesson: every step and command from the video, th
 | 08 | [`08-dependency-check`](08-dependency-check/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | OWASP Dependency-Check 13.1.0 (SCA) as its own stage after Set Version, a free NVD API key as a Jenkins secret, every vulnerability by severity in Jenkins, Log4Shell (Log4j 2.14.1) fails the pipeline, upgrade to 2.26.1, PR #7 |
 | 09 | [`09-nexus`](09-nexus/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | Nexus Repository CE 3.99.3 on the tools server: disk grown 30 to 50 GiB online, a real out of memory kill on 4 GiB fixed with a t3.large, releases vs snapshots, a least-privilege Jenkins user, the Nexus Publish stage, release 1.0.9 with the same SHA-1 as Jenkins, PR #8 |
 | 10 | [`10-docker`](10-docker/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | Docker 25 on the Jenkins server (disk grown 8 to 30 GiB online), a multi-stage Dockerfile pinned by digest with a non-root user and a health check, Hadolint 2.20.0 that catches `latest` and `USER root`, a hardened container smoke test, image 1.0.12 running our site, PR #9 |
+| 11 | [`11-trivy`](11-trivy/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | Docker Hub repository and a scoped token made live, Trivy 0.77.0 pinned by SHA-256 with its temp folder on the disk, a CycloneDX S Bom on every build, the gate stops 2 fixable HIGH in our own base image, Ubuntu's fixed packages, release 1.0.13 pushed to Docker Hub from main |
 
 ---
 
@@ -122,7 +123,7 @@ Each part folder is a complete lesson: every step and command from the video, th
 | **Foundations** | [00 Course intro and a safe AWS setup](00-course-intro/README.md) |
 | **CI foundations** | [01 Jenkins on AWS with user data](01-jenkins-on-aws/README.md) · [02 A private GitHub repo, Jenkins and webhooks](02-git-webhooks/README.md) · [03 Stop leaked secrets with Gitleaks](03-gitleaks/README.md) |
 | **Build and code quality** | [04 Maven build, versioning and releases](04-maven/README.md) · [05 Unit testing with JUnit, Mockito and JaCoCo](05-unit-tests/README.md) · [06 SonarQube and the Quality Gate](06-sonarqube/README.md) · [07 Semgrep: find security bugs in our own code](07-semgrep/README.md) · [08 OWASP Dependency-Check: every library, checked](08-dependency-check/README.md) · [09 Nexus Repository: every tested jar gets a home](09-nexus/README.md) |
-| **Containers and supply chain** | [10 Docker images done right, with Hadolint](10-docker/README.md) · 11 Trivy image scanning, then Docker Hub · 12 Signing images with Cosign |
+| **Containers and supply chain** | [10 Docker images done right, with Hadolint](10-docker/README.md) · [11 Trivy image scanning, then Docker Hub](11-trivy/README.md) · 12 Signing images with Cosign |
 | **Platform and environments** | 13 Terraform and Checkov: EKS as code · 14 Secrets and least privilege · 15 Helm and dev, preprod, prod · 16 Deploy to EKS from Jenkins |
 | **Testing a running app** | 17 Playwright end-to-end tests · 18 Load testing with k6 · 19 OWASP ZAP security scan |
 | **Guard rails and runtime security** | 20 Kyverno: only signed images run · 21 Falco: runtime security with alerts to Telegram · 22 Kubescape and Prowler: cluster and AWS posture |
@@ -205,6 +206,7 @@ Every part has a planned failure (a leaked key, a failed Quality Gate, a critica
 ├── 08-dependency-check/                  lesson README, code/ (stage, Jenkinsfile, vulnerable and fixed Log4j), screenshots/
 ├── 09-nexus/                             lesson README, code/ (Nexus Publish stage, pom additions, settings.xml, Jenkinsfile), screenshots/
 ├── 10-docker/                            lesson README, code/ (Dockerfile, .dockerignore, Hadolint and Docker stages, teammate's broken Dockerfile, Jenkinsfile), screenshots/
+├── 11-trivy/                             lesson README, code/ (Trivy and Docker Hub Push stages, Dockerfile, Jenkinsfile), screenshots/
 ├── Jenkinsfile
 ├── cosign.pub                             the public key that verifies our signed images (part 12)
 ├── docs/                                  brand.html, render.py
