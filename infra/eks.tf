@@ -1,7 +1,12 @@
 # EKS: AWS runs the Kubernetes control plane, we run 2 worker nodes in the private subnets
 module "eks" {
-  source  = "terraform-aws-modules/eks/aws"
-  version = "21.31.0"
+  # Checkov findings we accept, each with its reason (reviewed in the pull request like any code):
+  #checkov:skip=CKV_AWS_339:False positive. Checkov 3.4.20 knows EKS versions up to 1.35; AWS lists 1.37 in standard support.
+  #checkov:skip=CKV_AWS_58:False positive. Module v21 encrypts Kubernetes secrets with its own KMS key by default. We prove it on the live cluster after apply.
+  #checkov:skip=CKV_TF_1:The KMS module inside the EKS module is pinned by its maintainers; we pin the EKS module itself by commit.
+  #checkov:skip=CKV2_AWS_5:False positive. The node security groups are attached through the launch template, the unused one is never created.
+  # pinned to the commit of tag v21.31.0
+  source = "git::https://github.com/terraform-aws-modules/terraform-aws-eks.git?ref=f057d60777dce405957db9afe9a22cac1783a365"
 
   name               = "${var.name}-eks"
   kubernetes_version = var.kubernetes_version
@@ -33,6 +38,13 @@ module "eks" {
       source_security_group_id = aws_security_group.jumpbox.id
     }
   }
+
+  # every control plane log type goes to CloudWatch, kept for a year (who did what, and when)
+  enabled_log_types                      = ["api", "audit", "authenticator", "controllerManager", "scheduler"]
+  cloudwatch_log_group_retention_in_days = 365
+
+  # the key that encrypts Kubernetes secrets: removed 7 days after a destroy (the shortest AWS allows)
+  kms_key_deletion_window_in_days = 7
 
   # IRSA: pods get their own IAM role instead of the node's (used in part 14)
   enable_irsa = true
