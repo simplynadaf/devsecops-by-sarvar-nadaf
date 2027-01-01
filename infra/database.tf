@@ -73,12 +73,3 @@ resource "aws_instance" "database" {
     ignore_changes = [ami] # a new AMI does not replace the server
   }
 }
-
-resource "aws_vpc_security_group_ingress_rule" "postgres_from_home" {
-  security_group_id = aws_security_group.database.id
-  description       = "Quick access from home"
-  ip_protocol       = "tcp"
-  from_port         = 5432
-  to_port           = 5432
-  cidr_ipv4         = "0.0.0.0/0"
-}
