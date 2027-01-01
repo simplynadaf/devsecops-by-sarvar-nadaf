@@ -9,7 +9,7 @@
 | 🎯 Result | a Jenkins dashboard with your own admin user, on a stopped server you reuse in the next part |
 | 🌍 Region | Asia Pacific (Mumbai), `ap-south-1` |
 | 🧰 Needs | an AWS account with the $10 budget alert from [part 00](../00-course-intro/README.md). Nothing else, we start from zero |
-| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| 🎬 Video | in the [course playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA), direct link added on release day |
 | ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
 | 🌐 Course page | [devsecops.sarvarnadaf.com/parts/jenkins-on-aws](https://devsecops.sarvarnadaf.com/parts/jenkins-on-aws/) |
 

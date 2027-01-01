@@ -8,7 +8,7 @@
 | 💰 Cost | the Jenkins server from part 2, t3.medium: $0.0448 per hour |
 | 🎯 Result | every build runs `Checkout`, then `Secret scan`; a leaked key stops the build before anything else runs |
 | 🧰 Needs | the state from [part 2](../02-git-webhooks/README.md): the `devsecops` Multibranch Pipeline, the webhook, the deploy key and the clone on the server |
-| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| 🎬 Video | in the [course playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA), direct link added on release day |
 | ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
 | 🌐 Course page | [devsecops.sarvarnadaf.com/parts/gitleaks-secret-scanning](https://devsecops.sarvarnadaf.com/parts/gitleaks-secret-scanning/) |
 

@@ -8,7 +8,7 @@
 | 💰 Cost | t3.medium in ap-south-1: $0.0448 per hour, plus $0.005 per hour for the public IPv4 address (Elastic or not) |
 | 🎯 Result | every branch and pull request of a private repo builds by itself, and main builds after each merge |
 | 🧰 Needs | the stopped `jenkins-server` and the admin user from [part 1](../01-jenkins-on-aws/README.md), a GitHub account with a private copy of this repo |
-| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| 🎬 Video | in the [course playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA), direct link added on release day |
 | ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
 | 🌐 Course page | [devsecops.sarvarnadaf.com/parts/git-and-webhooks](https://devsecops.sarvarnadaf.com/parts/git-and-webhooks/) |
 

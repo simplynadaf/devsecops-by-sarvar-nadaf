@@ -8,7 +8,7 @@
 | 💰 Cost | Jenkins on a t3.medium ($0.0448 per hour) plus the tools server, a t3.large from this part on ($0.0896 per hour), in ap-south-1, only while they run. Growing the tools disk from 30 to 50 GiB adds about $1.82 a month (gp3, $0.0912 per GB-month). Nexus Community Edition is free. Stop both servers when you finish |
 | 🎯 Result | ten stages: `SCM Checkout, Gitleaks Secret Scan, Semgrep SAST Scan, Set Version, OWASP Dependency Check, Unit Tests & Coverage, SonarQube SAST Analysis, SonarQube Quality Gate, Maven Build, Nexus Publish`. Branches publish a timestamped snapshot, main publishes a release `1.0.<build>` that can never be overwritten |
 | 🧰 Needs | the state from [part 8](../08-dependency-check/README.md): OWASP Dependency-Check on main, both servers with their Elastic IPs |
-| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| 🎬 Video | in the [course playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA), direct link added on release day |
 | ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
 | 🌐 Course page | [devsecops.sarvarnadaf.com/parts/nexus-artifacts](https://devsecops.sarvarnadaf.com/parts/nexus-artifacts/) |
 

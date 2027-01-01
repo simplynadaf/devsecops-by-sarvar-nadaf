@@ -16,6 +16,7 @@
 
 [![Course site](https://img.shields.io/badge/Course_site-devsecops.sarvarnadaf.com-4fe3c1?style=flat-square&logo=googlechrome&logoColor=white&labelColor=0b0e14)](https://devsecops.sarvarnadaf.com)
 [![YouTube](https://img.shields.io/badge/YouTube-@sarvar--nadaf-f2626a?style=flat-square&logo=youtube&logoColor=white&labelColor=0b0e14)](https://www.youtube.com/@sarvar-nadaf)
+[![Playlist](https://img.shields.io/badge/Playlist-watch_in_order-f2626a?style=flat-square&logo=youtube&logoColor=white&labelColor=0b0e14)](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA)
 [![Dev.to](https://img.shields.io/badge/Dev.to-sarvar__04-e9edf4?style=flat-square&logo=devdotto&logoColor=white&labelColor=0b0e14)](https://dev.to/sarvar_04)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-sarvar04-6f9bff?style=flat-square&logo=linkedin&logoColor=white&labelColor=0b0e14)](https://www.linkedin.com/in/sarvar04/)
 [![GitHub](https://img.shields.io/badge/GitHub-simplynadaf-e9edf4?style=flat-square&logo=github&logoColor=white&labelColor=0b0e14)](https://github.com/simplynadaf)
@@ -94,23 +95,23 @@ flowchart LR
 
 ## 🧭 Follow Along, Part by Part
 
-Each part folder is a complete lesson: every step and command from the video, the code, the errors we hit, and screenshots from the recorded run. Start at part 00.
+Each part folder is a complete lesson: every step and command from the video, the code, the errors we hit, and screenshots from the recorded run. Start at part 00, and watch every part in order in the [📺 course playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA).
 
-| Part | Lesson | What you build |
-|---|---|---|
-| 00 | [`00-course-intro`](00-course-intro/README.md) | The whole pipeline in one picture, the course website, what it costs, root MFA and a $10 budget alert |
-| 01 | [`01-jenkins-on-aws`](01-jenkins-on-aws/README.md) | Jenkins LTS on EC2 with one user data script; break port 8080 and fix it |
-| 02 | [`02-git-webhooks`](02-git-webhooks/README.md) | A private repo to Jenkins: GitHub App, Elastic IP, webhook (405 on purpose), deploy key, PR #1 |
-| 03 | [`03-gitleaks`](03-gitleaks/README.md) | A Secret scan stage with Gitleaks, a fake key that fails the build, a pre-commit hook, PR #2 |
-| 04 | [`04-maven`](04-maven/README.md) | CI friendly versions, Version and Build stages, the jar archived, PR #3, release v1.0.4 |
-| 05 | [`05-unit-tests`](05-unit-tests/README.md) | A Mockito unit test, a Unit tests stage with JUnit and JaCoCo coverage in Jenkins, a removed security header fails a test, git revert, PR #4 |
-| 06 | [`06-sonarqube`](06-sonarqube/README.md) | SonarQube 26.12 + PostgreSQL on its own EC2, our own profile and DevSecOps Quality Gate, the gate fails the pipeline, fix and tune, clear stage names, PR #5 |
-| 07 | [`07-semgrep`](07-semgrep/README.md) | Semgrep 1.190.0 as its own stage after Gitleaks, the community Java rules plus our own rule, findings in Jenkins with Warnings NG, SQL injection fails the pipeline in seconds, prepared statement + test, PR #6 |
-| 08 | [`08-dependency-check`](08-dependency-check/README.md) | OWASP Dependency-Check 13.1.0 (SCA) as its own stage after Set Version, a free NVD API key as a Jenkins secret, every vulnerability by severity in Jenkins, Log4Shell (Log4j 2.14.1) fails the pipeline, upgrade to 2.26.1, PR #7 |
-| 09 | [`09-nexus`](09-nexus/README.md) | Nexus Repository CE 3.99.3 on the tools server: disk grown 30 to 50 GiB online, a real out of memory kill on 4 GiB fixed with a t3.large, releases vs snapshots, a least-privilege Jenkins user, the Nexus Publish stage, release 1.0.9 with the same SHA-1 as Jenkins, PR #8 |
-| 10 | [`10-docker`](10-docker/README.md) | Docker 25 on the Jenkins server (disk grown 8 to 30 GiB online), a multi-stage Dockerfile pinned by digest with a non-root user and a health check, Hadolint 2.20.0 that catches `latest` and `USER root`, a hardened container smoke test, image 1.0.12 running our site, PR #9 |
-| 11 | [`11-trivy`](11-trivy/README.md) | Trivy 0.77.0 pinned by SHA-256 scans the image, fails on fixable HIGH or CRITICAL, keeps a CycloneDX SBOM; two real fixes (`/tmp` is a RAM disk, HIGH in our base image's `login` and `passwd`); main pushes release 1.0.15 to Docker Hub, PR #10 |
-| 12 | [`12-cosign`](12-cosign/README.md) | Cosign 3.1.7 pinned by SHA-256 signs the image main pushes, by digest, with a private key that only lives in Jenkins (and never in the log: `set +x`); the next stage verifies with `cosign.pub` from the repo; release 1.0.17 signed and verified, PR #12 |
+| Part | Lesson | Watch and read | What you build |
+|---|---|---|---|
+| 00 | [`00-course-intro`](00-course-intro/README.md) | [▶️ Video](https://youtu.be/uqAq9QpGdjE) · [✍️ Article](https://dev.to/aws-builders/devsecops-full-course-on-aws-the-plan-the-tools-and-a-safe-budget-1c6p) | The whole pipeline in one picture, the course website, what it costs, root MFA and a $10 budget alert |
+| 01 | [`01-jenkins-on-aws`](01-jenkins-on-aws/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | Jenkins LTS on EC2 with one user data script; break port 8080 and fix it |
+| 02 | [`02-git-webhooks`](02-git-webhooks/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | A private repo to Jenkins: GitHub App, Elastic IP, webhook (405 on purpose), deploy key, PR #1 |
+| 03 | [`03-gitleaks`](03-gitleaks/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | A Secret scan stage with Gitleaks, a fake key that fails the build, a pre-commit hook, PR #2 |
+| 04 | [`04-maven`](04-maven/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | CI friendly versions, Version and Build stages, the jar archived, PR #3, release v1.0.4 |
+| 05 | [`05-unit-tests`](05-unit-tests/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | A Mockito unit test, a Unit tests stage with JUnit and JaCoCo coverage in Jenkins, a removed security header fails a test, git revert, PR #4 |
+| 06 | [`06-sonarqube`](06-sonarqube/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | SonarQube 26.12 + PostgreSQL on its own EC2, our own profile and DevSecOps Quality Gate, the gate fails the pipeline, fix and tune, clear stage names, PR #5 |
+| 07 | [`07-semgrep`](07-semgrep/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | Semgrep 1.190.0 as its own stage after Gitleaks, the community Java rules plus our own rule, findings in Jenkins with Warnings NG, SQL injection fails the pipeline in seconds, prepared statement + test, PR #6 |
+| 08 | [`08-dependency-check`](08-dependency-check/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | OWASP Dependency-Check 13.1.0 (SCA) as its own stage after Set Version, a free NVD API key as a Jenkins secret, every vulnerability by severity in Jenkins, Log4Shell (Log4j 2.14.1) fails the pipeline, upgrade to 2.26.1, PR #7 |
+| 09 | [`09-nexus`](09-nexus/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | Nexus Repository CE 3.99.3 on the tools server: disk grown 30 to 50 GiB online, a real out of memory kill on 4 GiB fixed with a t3.large, releases vs snapshots, a least-privilege Jenkins user, the Nexus Publish stage, release 1.0.9 with the same SHA-1 as Jenkins, PR #8 |
+| 10 | [`10-docker`](10-docker/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | Docker 25 on the Jenkins server (disk grown 8 to 30 GiB online), a multi-stage Dockerfile pinned by digest with a non-root user and a health check, Hadolint 2.20.0 that catches `latest` and `USER root`, a hardened container smoke test, image 1.0.12 running our site, PR #9 |
+| 11 | [`11-trivy`](11-trivy/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | Trivy 0.77.0 pinned by SHA-256 scans the image, fails on fixable HIGH or CRITICAL, keeps a CycloneDX SBOM; two real fixes (`/tmp` is a RAM disk, HIGH in our base image's `login` and `passwd`); main pushes release 1.0.15 to Docker Hub, PR #10 |
+| 12 | [`12-cosign`](12-cosign/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | Cosign 3.1.7 pinned by SHA-256 signs the image main pushes, by digest, with a private key that only lives in Jenkins (and never in the log: `set +x`); the next stage verifies with `cosign.pub` from the repo; release 1.0.17 signed and verified, PR #12 |
 
 ---
 
@@ -295,8 +296,8 @@ Not any more: since 2023 it uses the Business Source License. OpenTofu is the op
 
 | | |
 |---|---|
-| 🎥 Videos | One per part on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), from 1 January 2027 |
-| ✍️ Articles | One per part on [Dev.to](https://dev.to/sarvar_04), every step and command with screenshots |
+| 🎥 Videos | One per part, in order, in the [📺 course playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf). Start with [part 00](https://youtu.be/uqAq9QpGdjE) |
+| ✍️ Articles | One per part on [Dev.to](https://dev.to/sarvar_04), every step and command with screenshots. Start with [part 00](https://dev.to/aws-builders/devsecops-full-course-on-aws-the-plan-the-tools-and-a-safe-budget-1c6p) |
 | 📘 Lessons | One folder per part in this repo, see [Follow Along](#-follow-along-part-by-part) |
 | 🌐 Course site | [devsecops.sarvarnadaf.com](https://devsecops.sarvarnadaf.com): curriculum, progress tracker, tool pages |
 

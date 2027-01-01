@@ -8,7 +8,7 @@
 | 💰 Cost | the Jenkins server, t3.medium in ap-south-1: $0.0448 per hour, plus $0.005 per hour for the Elastic IP; stop the server when done |
 | 🎯 Result | a Unit tests stage, 31 tests on every build, coverage charts in Jenkins, a failing test that blocks a risky change |
 | 🧰 Needs | the server and pipeline from [Maven build and versioning](../04-maven/README.md): main runs Checkout, Secret scan, Version, Build |
-| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| 🎬 Video | in the [course playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA), direct link added on release day |
 | ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
 | 🌐 Course page | [devsecops.sarvarnadaf.com/parts/unit-testing](https://devsecops.sarvarnadaf.com/parts/unit-testing/) |
 

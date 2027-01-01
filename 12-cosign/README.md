@@ -8,7 +8,7 @@
 | 💰 Cost | Jenkins on a t3.medium ($0.0448 per hour) and the tools server on a t3.large ($0.0896 per hour), in ap-south-1, only while they run. Cosign is free and open source. Stop both servers when you finish |
 | 🎯 Result | seventeen stages: the fifteen from part 11, then `Cosign Image Signing` and `Cosign Signature Verify`, both on main only. Every image main pushes is signed, and the signature sits next to it on Docker Hub |
 | 🧰 Needs | the state from [part 11](../11-trivy/README.md): main pushes `sarvar04/devsecops-course-site:<version>` and `:latest` to Docker Hub, with the `dockerhub` credential in Jenkins |
-| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| 🎬 Video | in the [course playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA), direct link added on release day |
 | ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
 | 🌐 Course page | [devsecops.sarvarnadaf.com/parts/cosign-image-signing](https://devsecops.sarvarnadaf.com/parts/cosign-image-signing/) |
 

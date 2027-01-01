@@ -8,7 +8,7 @@
 | 💰 Cost | the Jenkins server from part 2, t3.medium: $0.0448 per hour |
 | 🎯 Result | `Checkout, Secret scan, Version, Build` on every build; branch builds named `#N vX.Y.N-SNAPSHOT`, main builds `#N vX.Y.N`; a GitHub release with the jar |
 | 🧰 Needs | the state from [part 3](../03-gitleaks/README.md): the Secret scan stage on main, the clone and pre-commit hook on the server |
-| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| 🎬 Video | in the [course playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA), direct link added on release day |
 | ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
 | 🌐 Course page | [devsecops.sarvarnadaf.com/parts/maven-build](https://devsecops.sarvarnadaf.com/parts/maven-build/) |
 

@@ -8,7 +8,7 @@
 | 💰 Cost | two t3.medium servers in ap-south-1 (Jenkins from part 1 and the new SonarQube server), $0.0448 per hour each, plus a 30 GiB gp3 disk. Stop both when you are done |
 | 🎯 Result | `SCM Checkout, Gitleaks Secret Scan, Set Version, Unit Tests & Coverage, SonarQube SAST Analysis, SonarQube Quality Gate, Maven Build` on every build. A failed gate stops the pipeline before the jar is built |
 | 🧰 Needs | the state from [part 5](../05-unit-tests/README.md): unit tests and JaCoCo coverage on main, the clone on the Jenkins server |
-| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| 🎬 Video | in the [course playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA), direct link added on release day |
 | ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
 | 🌐 Course page | [devsecops.sarvarnadaf.com/parts/sonarqube-quality-gate](https://devsecops.sarvarnadaf.com/parts/sonarqube-quality-gate/) |
 

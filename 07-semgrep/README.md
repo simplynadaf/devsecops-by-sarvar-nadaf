@@ -8,7 +8,7 @@
 | 💰 Cost | the two t3.medium servers from part 6 (Jenkins and SonarQube) in ap-south-1, $0.0448 per hour each while they run. Stop both when you finish |
 | 🎯 Result | `SCM Checkout, Gitleaks Secret Scan, Semgrep SAST Scan, Set Version, Unit Tests & Coverage, SonarQube SAST Analysis, SonarQube Quality Gate, Maven Build` on every build. A blocking Semgrep finding stops the pipeline before the tests, SonarQube and the build |
 | 🧰 Needs | the state from [part 6](../06-sonarqube/README.md): SonarQube and its quality gate on main, both servers with their Elastic IPs |
-| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| 🎬 Video | in the [course playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA), direct link added on release day |
 | ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
 | 🌐 Course page | [devsecops.sarvarnadaf.com/parts/semgrep-sast](https://devsecops.sarvarnadaf.com/parts/semgrep-sast/) |
 

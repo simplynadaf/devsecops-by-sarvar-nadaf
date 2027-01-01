@@ -8,8 +8,9 @@
 | 💰 Cost | $0. Nothing runs yet. AWS Budgets alerts like the one we create are free |
 | 🎯 Result | you know the plan, the site and the rules for your bill, and your AWS account has root MFA and a $10 monthly budget with email alerts |
 | 🧰 Needs | an AWS account and an email address you can open right now (AWS sends a confirmation link) |
-| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
-| ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
+| 🎬 Video | [▶️ Watch part 00 on YouTube](https://youtu.be/uqAq9QpGdjE) |
+| 📺 Playlist | [DevSecOps Zero to Hero on AWS](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA), every part in order |
+| ✍️ Article | [Read it on Dev.to](https://dev.to/aws-builders/devsecops-full-course-on-aws-the-plan-the-tools-and-a-safe-budget-1c6p) |
 | 🌐 Course page | [devsecops.sarvarnadaf.com/parts/course-intro-and-aws-setup](https://devsecops.sarvarnadaf.com/parts/course-intro-and-aws-setup/) |
 
 > 💡 The plan can change as we go: testing, tool availability and compatibility decide. If a tool is swapped or the order moves, I say so on camera and update the site.
@@ -22,7 +23,7 @@
 |---|---|
 | `README.md` | this lesson: the plan, the cost rules and the AWS safety steps. No code yet, the first code comes in [part 1](../01-jenkins-on-aws/README.md) |
 
-🎬 Watch the video, then follow the steps below.
+🎬 [Watch the video](https://youtu.be/uqAq9QpGdjE), then follow the steps below.
 
 ---
 

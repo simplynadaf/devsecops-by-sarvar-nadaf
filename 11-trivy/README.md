@@ -8,7 +8,7 @@
 | 💰 Cost | Jenkins on a t3.medium ($0.0448 per hour) and the tools server on a t3.large ($0.0896 per hour), in ap-south-1, only while they run. Trivy is free and open source. A public repository on Docker Hub's free Personal plan costs nothing. Stop both servers when you finish |
 | 🎯 Result | fifteen stages: `SCM Checkout, Gitleaks Secret Scan, Semgrep SAST Scan, Hadolint Dockerfile Lint, Set Version, OWASP Dependency Check, Unit Tests & Coverage, SonarQube SAST Analysis, SonarQube Quality Gate, Maven Build, Nexus Publish, Docker Image Build, Container Smoke Test, Trivy Image Scan, Docker Hub Push`. Main pushes `sarvar04/devsecops-course-site:<version>` and `:latest` to Docker Hub |
 | 🧰 Needs | the state from [part 10](../10-docker/README.md): Docker on the Jenkins server, the image built and smoke tested on every build. A free Docker Hub account |
-| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| 🎬 Video | in the [course playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA), direct link added on release day |
 | ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
 | 🌐 Course page | [devsecops.sarvarnadaf.com/parts/trivy-image-scanning](https://devsecops.sarvarnadaf.com/parts/trivy-image-scanning/) |
 
