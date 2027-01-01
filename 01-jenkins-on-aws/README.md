@@ -8,8 +8,24 @@
 | 💰 Cost | t3.medium in ap-south-1: $0.0448 per hour; stop the server when done |
 | 🎯 Result | a Jenkins dashboard with your own admin user, on a stopped server you reuse in the next part |
 | 🌍 Region | Asia Pacific (Mumbai), `ap-south-1` |
+| 🧰 Needs | an AWS account with the $10 budget alert from [part 00](../00-course-intro/README.md). Nothing else, we start from zero |
+| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
+| 🌐 Course page | [devsecops.sarvarnadaf.com/parts/jenkins-on-aws](https://devsecops.sarvarnadaf.com/parts/jenkins-on-aws/) |
 
 **Measured in the recorded run:** Jenkins 2.580.3 LTS on Amazon Corretto 21.0.13, Amazon Linux 2023. Jenkins answered on port 8080 about 80 seconds after boot (cloud-init log). Suggested plugins took 401 seconds in the rehearsal run.
+
+---
+
+## 📸 Proof from the recording
+
+Every screenshot in this lesson is a frame from the real recorded run, nothing staged.
+
+| | |
+|---|---|
+| ![The whole install script goes into User data](screenshots/01-user-data.png)<br><sub>The whole install script goes into User data</sub> | ![Port 8080 times out, on purpose: only SSH is open](screenshots/03-timeout-on-purpose.png)<br><sub>Port 8080 times out, on purpose: only SSH is open</sub> |
+| ![One inbound rule for 8080 fixes it](screenshots/04-inbound-rule-8080.png)<br><sub>One inbound rule for 8080 fixes it</sub> | ![Jenkins asks for its one-time password](screenshots/05-unlock-jenkins.png)<br><sub>Jenkins asks for its one-time password</sub> |
+| ![Setup complete: Jenkins 2.580.3 LTS](screenshots/06-jenkins-ready.png)<br><sub>Setup complete: Jenkins 2.580.3 LTS</sub> | ![A clean dashboard, ready for pipelines](screenshots/07-jenkins-dashboard.png)<br><sub>A clean dashboard, ready for pipelines</sub> |
 
 ---
 
@@ -18,9 +34,22 @@
 | File | What it is |
 |---|---|
 | [`code/install-jenkins.sh`](code/install-jenkins.sh) | the EC2 user data script: Java 21, Git and Jenkins LTS on Amazon Linux 2023 |
-| [`images/`](images/) | screenshots from the recorded run |
+| [`screenshots/`](screenshots/) | screenshots from the recorded run |
 
 🎬 Watch the video, then follow the steps below. Every command is here, in the same order as on screen.
+
+---
+
+## 🧠 The words you need first
+
+| Word | What it means |
+|---|---|
+| **EC2 instance** | a virtual server in AWS. We use a **t3.medium** (2 vCPU, 4 GiB), because Jenkins with plugins needs more than 1 GiB |
+| **User data** | a script you paste when you launch the server. It runs once, as root, on the first boot, so the server installs its own software |
+| **Security group** | the server's firewall. Nothing gets in unless an **inbound rule** allows that port |
+| **Timeout vs refused** | a **timeout** means the packets were dropped on the way (firewall). **Connection refused** means they arrived but nothing listens on that port |
+| **EC2 Instance Connect** | a terminal for the server right in the browser. No key file to download or lose |
+| **Jenkins LTS** | the Long Term Support release of Jenkins: fewer, well tested updates. What companies run |
 
 ---
 
@@ -44,7 +73,7 @@ cat 01-jenkins-on-aws/code/install-jenkins.sh
 
 | | |
 |---|---|
-| ![User data with the script pasted](images/01-user-data.png) | ![Only SSH is open](images/02-only-ssh-open.png) |
+| ![User data with the script pasted](screenshots/01-user-data.png) | ![Only SSH is open](screenshots/02-only-ssh-open.png) |
 | <sub>The script goes into User data.</sub> | <sub>Only SSH is open. Remember this.</sub> |
 
 ## 3. Break it on purpose
@@ -53,7 +82,7 @@ Open `http://<public-ip>:8080`. The page spins, then `ERR_CONNECTION_TIMED_OUT` 
 
 A **timeout** means packets are dropped on the way (security group or network ACL). **Connection refused** would mean they arrived but nothing listens. Here the security group only allows SSH.
 
-![Timed out on port 8080](images/03-timeout-on-purpose.png)
+![Timed out on port 8080](screenshots/03-timeout-on-purpose.png)
 
 ## 4. Fix it
 
@@ -63,7 +92,7 @@ For a lesson that runs a few minutes this is fine; the setup wizard is locked be
 
 | | |
 |---|---|
-| ![Inbound rule for 8080](images/04-inbound-rule-8080.png) | ![Unlock Jenkins](images/05-unlock-jenkins.png) |
+| ![Inbound rule for 8080](screenshots/04-inbound-rule-8080.png) | ![Unlock Jenkins](screenshots/05-unlock-jenkins.png) |
 | <sub>One rule fixes it.</sub> | <sub>Jenkins asks for its one-time password.</sub> |
 
 ## 5. Unlock Jenkins
@@ -87,7 +116,7 @@ Paste the password, **Continue, Install suggested plugins**, create your admin u
 
 | | |
 |---|---|
-| ![Jenkins is ready](images/06-jenkins-ready.png) | ![Jenkins dashboard](images/07-jenkins-dashboard.png) |
+| ![Jenkins is ready](screenshots/06-jenkins-ready.png) | ![Jenkins dashboard](screenshots/07-jenkins-dashboard.png) |
 | <sub>Setup complete.</sub> | <sub>A clean dashboard, ready for pipelines.</sub> |
 
 ## 6. Stop the server
@@ -96,7 +125,7 @@ Paste the password, **Continue, Install suggested plugins**, create your admin u
 
 ---
 
-## Common errors
+## 🛠️ Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -107,6 +136,8 @@ Paste the password, **Continue, Install suggested plugins**, create your admin u
 | Can't find the server | Wrong console region | Switch to Asia Pacific (Mumbai) |
 | Jenkins warns its URL is wrong after a restart | Public IP changes on stop and start | Update it in Manage Jenkins, System, or use an Elastic IP |
 
-## Next
+## ➡️ Next
 
 [Part 2: a private GitHub repo to Jenkins](../02-git-webhooks/README.md). GitHub App, Elastic IP, webhook and deploy key.
+
+All code is in this repo, and every step is in the Dev.to article. Links are in the video description. Questions? Comment on the video.

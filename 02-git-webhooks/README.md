@@ -8,10 +8,25 @@
 | 💰 Cost | t3.medium in ap-south-1: $0.0448 per hour, plus $0.005 per hour for the public IPv4 address (Elastic or not) |
 | 🎯 Result | every branch and pull request of a private repo builds by itself, and main builds after each merge |
 | 🧰 Needs | the stopped `jenkins-server` and the admin user from [part 1](../01-jenkins-on-aws/README.md), a GitHub account with a private copy of this repo |
+| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
+| 🌐 Course page | [devsecops.sarvarnadaf.com/parts/git-and-webhooks](https://devsecops.sarvarnadaf.com/parts/git-and-webhooks/) |
 
 **Measured in the recorded run:** Jenkins 2.580.3 LTS with the GitHub Branch Source plugin. Without a login the scan failed in seconds; with the GitHub App, Test Connection said `Success` and the rescan took about 2 seconds. The webhook ping got `405` without the trailing slash and `200` with it. The pushed branch showed up in Jenkins 16 seconds after `git push`.
 
 > 🔐 In the video you see an IP, an App ID and a private key. I deleted or released all of them after recording, so they do not work. Create your own, and never share yours.
+
+---
+
+## 📸 Proof from the recording
+
+Every screenshot in this lesson is a frame from the real recorded run, nothing staged.
+
+| | |
+|---|---|
+| ![A private repo without a login: the scan fails](screenshots/09-anonymous-scan-fails.png)<br><sub>A private repo without a login: the scan fails</sub> | ![GitHub App credential: Test Connection says Success](screenshots/15-test-connection.png)<br><sub>GitHub App credential: Test Connection says Success</sub> |
+| ![Webhook without the trailing slash: 405](screenshots/18-webhook-405.png)<br><sub>Webhook without the trailing slash: 405</sub> | ![With the trailing slash: 200](screenshots/19-webhook-200.png)<br><sub>With the trailing slash: 200</sub> |
+| ![The pushed branch builds by itself, 16 s after git push](screenshots/22-branch-builds.png)<br><sub>The pushed branch builds by itself, 16 s after git push</sub> | ![After PR #1: one checkout on main](screenshots/25-one-checkout.png)<br><sub>After PR #1: one checkout on main</sub> |
 
 ---
 
@@ -20,9 +35,22 @@
 | File | What it is |
 |---|---|
 | [`code/Jenkinsfile`](code/Jenkinsfile) | the full Jenkinsfile after this part (Checkout only, `skipDefaultCheckout()`) |
-| [`images/`](images/) | screenshots from the recorded run, one per step |
+| [`screenshots/`](screenshots/) | screenshots from the recorded run, one per step |
 
 🎬 Watch the video, then follow the steps below. Every command is here, in the same order as on screen.
+
+---
+
+## 🧠 The words you need first
+
+| Word | What it means |
+|---|---|
+| **Webhook** | GitHub calls a URL on Jenkins the moment you push, so the build starts by itself. No polling |
+| **GitHub App** | the enterprise way to connect Jenkins to GitHub: its own identity, only the permissions it needs, installed on one repo, short-lived tokens |
+| **Multibranch Pipeline** | one Jenkins job that finds every branch and pull request and runs the `Jenkinsfile` in each |
+| **Elastic IP** | a public IP that stays the same when you stop and start the server, so the webhook and Jenkins URL keep working |
+| **Deploy key** | an SSH key that gives one server access to one repo, nothing else |
+| **Squash merge** | all commits of a pull request become one clean commit on `main` |
 
 ---
 
@@ -43,9 +71,9 @@ aws ec2 associate-address --region ap-south-1 --instance-id <instance-id> --allo
 
 | | |
 |---|---|
-| ![A new public IP after the start](images/02-new-public-ip.png) | ![Allocate an Elastic IP](images/03-allocate-elastic-ip.png) |
+| ![A new public IP after the start](screenshots/02-new-public-ip.png) | ![Allocate an Elastic IP](screenshots/03-allocate-elastic-ip.png) |
 | <sub>After a stop and start, the public IP is a new one.</sub> | <sub>Allocate from Amazon's pool, in Mumbai.</sub> |
-| ![Associate it with the server](images/04-associate-elastic-ip.png) | ![The Elastic IP on the instance](images/05-elastic-ip-attached.png) |
+| ![Associate it with the server](screenshots/04-associate-elastic-ip.png) | ![The Elastic IP on the instance](screenshots/05-elastic-ip-attached.png) |
 | <sub>Associate it with `jenkins-server`.</sub> | <sub>Same address after every stop and start from now on.</sub> |
 
 💰 Every public IPv4 address costs about half a cent an hour, Elastic or not. When you delete the server for good, **release** the Elastic IP too, or it keeps billing you.
@@ -56,13 +84,13 @@ Open `http://<elastic-ip>:8080` and log in with your admin user. Jenkins still r
 
 **Manage Jenkins, System, Jenkins URL:** `http://<elastic-ip>:8080/`, **Save**. With the Elastic IP this is the last time you touch it.
 
-![Jenkins URL with the Elastic IP](images/06-jenkins-url.png)
+![Jenkins URL with the Elastic IP](screenshots/06-jenkins-url.png)
 
 ## 3. Install Pipeline: Stage View
 
 **Manage Jenkins, Plugins, Available plugins**, search `Pipeline Stage View`, tick it, **Install**. It installs with its dependencies in seconds, no restart needed. It shows every stage of a build as a box with its time and status.
 
-![Stage View installed](images/07-stage-view-plugin.png)
+![Stage View installed](screenshots/07-stage-view-plugin.png)
 
 ## 4. A Multibranch Pipeline, and the first break: no login
 
@@ -73,7 +101,7 @@ The scan fails: `Invalid scan credentials when using anonymous access`. Jenkins 
 
 | | |
 |---|---|
-| ![New Item, Multibranch Pipeline](images/08-multibranch-pipeline.png) | ![Anonymous scan of a private repo fails](images/09-anonymous-scan-fails.png) |
+| ![New Item, Multibranch Pipeline](screenshots/08-multibranch-pipeline.png) | ![Anonymous scan of a private repo fails](screenshots/09-anonymous-scan-fails.png) |
 | <sub>One Multibranch Pipeline for the whole course.</sub> | <sub>Break 1: a private repo with no login.</sub> |
 
 **Public repo?** The anonymous scan works, but you only get 60 GitHub API calls an hour, and on a busy day builds sit and wait for the limit to reset. Give Jenkins a login either way.
@@ -96,14 +124,14 @@ Never give a build server your personal token: if you leave the team the builds 
 
 | | |
 |---|---|
-| ![Webhook off on the app](images/10-app-webhook-off.png) | ![Three permissions](images/11-app-permissions.png) |
+| ![Webhook off on the app](screenshots/10-app-webhook-off.png) | ![Three permissions](screenshots/11-app-permissions.png) |
 | <sub>No webhook on the app.</sub> | <sub>Least privilege: read the code, post a status.</sub> |
 
-![The App ID](images/12-app-id.png)
+![The App ID](screenshots/12-app-id.png)
 
 **Install App, Install, Only select repositories**, pick your repo, **Install**. One repo, three permissions.
 
-![Installed on one repo only](images/13-install-one-repo.png)
+![Installed on one repo only](screenshots/13-install-one-repo.png)
 
 ## 6. Convert the key on the Jenkins server (PKCS#8)
 
@@ -119,7 +147,7 @@ cat jenkins-key.pem       # first line is now: -----BEGIN PRIVATE KEY-----
 
 `-nocrypt` means no passphrase on the file; Jenkins stores credentials encrypted anyway. Copy the whole converted key.
 
-![openssl converts the key](images/14-openssl-pkcs8.png)
+![openssl converts the key](screenshots/14-openssl-pkcs8.png)
 
 ## 7. The GitHub App credential in Jenkins
 
@@ -130,12 +158,12 @@ cat jenkins-key.pem       # first line is now: -----BEGIN PRIVATE KEY-----
 
 | | |
 |---|---|
-| ![Test Connection success](images/15-test-connection.png) | ![The rescan succeeds](images/16-scan-success.png) |
+| ![Test Connection success](screenshots/15-test-connection.png) | ![The rescan succeeds](screenshots/16-scan-success.png) |
 | <sub>Jenkins can log in as the app.</sub> | <sub>Same repo, same Jenkins, a proper login now.</sub> |
 
 Now open **main** in the job and look at Stage View: **Declarative: Checkout SCM**, then our own **Checkout**. Jenkins clones the code twice. We fix that in step 10.
 
-![Two checkouts in Stage View](images/17-two-checkouts.png)
+![Two checkouts in Stage View](screenshots/17-two-checkouts.png)
 
 ## 8. The webhook, and the second break: 405
 
@@ -154,7 +182,7 @@ In the video I left the trailing slash out on purpose. **Recent Deliveries** sho
 
 | | |
 |---|---|
-| ![405 without the trailing slash](images/18-webhook-405.png) | ![200 with the trailing slash](images/19-webhook-200.png) |
+| ![405 without the trailing slash](screenshots/18-webhook-405.png) | ![200 with the trailing slash](screenshots/19-webhook-200.png) |
 | <sub>Break 2: no trailing slash, 405.</sub> | <sub>Fixed: 200, GitHub can talk to Jenkins.</sub> |
 
 ## 9. A deploy key so the server can push
@@ -169,7 +197,7 @@ cat ~/.ssh/id_ed25519.pub
 
 **Repo, Settings, Deploy keys, Add deploy key:** title `jenkins-server`, paste the **public** key, tick **Allow write access**, **Add key**. A deploy key works for one repo only and is not tied to a person.
 
-![The server's SSH key](images/20-deploy-key.png)
+![The server's SSH key](screenshots/20-deploy-key.png)
 
 ## 10. Clone, branch, fix, push (on the server)
 
@@ -198,7 +226,7 @@ Nobody pushes straight to main in a real team: every change goes on a short bran
 
 | | |
 |---|---|
-| ![git diff shows one line](images/21-git-diff.png) | ![The branch builds by itself](images/22-branch-builds.png) |
+| ![git diff shows one line](screenshots/21-git-diff.png) | ![The branch builds by itself](screenshots/22-branch-builds.png) |
 | <sub>One line changed.</sub> | <sub>The webhook did it: the branch builds, nobody clicked.</sub> |
 
 The full `Jenkinsfile` after this part:
@@ -238,10 +266,10 @@ pipeline {
 
 | | |
 |---|---|
-| ![All checks passed](images/23-pr-checks.png) | ![Merged, branch deleted](images/24-merged.png) |
+| ![All checks passed](screenshots/23-pr-checks.png) | ![Merged, branch deleted](screenshots/24-merged.png) |
 | <sub>GitHub Actions plus Jenkins.</sub> | <sub>Squash merged, branch deleted.</sub> |
 
-![One checkout on main](images/25-one-checkout.png)
+![One checkout on main](screenshots/25-one-checkout.png)
 
 ## 12. Stop the server
 
@@ -249,7 +277,7 @@ pipeline {
 
 ---
 
-## Common errors
+## 🛠️ Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -263,6 +291,8 @@ pipeline {
 | `git push` says `Permission denied (publickey)` | Deploy key without write access, or not added | Deploy keys, Allow write access |
 | `warning: deleting branch ... not yet merged to HEAD` later | Squash merge creates a new commit on main | Safe after a squash merge (see part 3) |
 
-## Next
+## ➡️ Next
 
 [Part 3: Stop leaked secrets with Gitleaks](../03-gitleaks/README.md). The pipeline gets its first security gate.
+
+All code is in this repo, and every step is in the Dev.to article. Links are in the video description. Questions? Comment on the video.

@@ -8,10 +8,25 @@
 | 💰 Cost | the Jenkins server, t3.medium in ap-south-1: $0.0448 per hour, plus $0.005 per hour for the Elastic IP; stop the server when done |
 | 🎯 Result | a Unit tests stage, 31 tests on every build, coverage charts in Jenkins, a failing test that blocks a risky change |
 | 🧰 Needs | the server and pipeline from [Maven build and versioning](../04-maven/README.md): main runs Checkout, Secret scan, Version, Build |
+| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
+| 🌐 Course page | [devsecops.sarvarnadaf.com/parts/unit-testing](https://devsecops.sarvarnadaf.com/parts/unit-testing/) |
 
 **Measured in the recorded run (27 Dec 2026, JUnit 5, Mockito, JaCoCo 0.8.14, Coverage plugin on Jenkins 2.580.3):** the Coverage plugin installed without a restart; the new unit test ran alone with `Tests run: 1, Failures: 0` and `Time elapsed: 3.168 s` (most of it is Mockito attaching to the JVM); branch build #1 passed with 94.74% line and 92.59% branch coverage; with the header line deleted, branch build #2 failed in **Unit tests** with 1 of 31 tests red and **Build** skipped; after `git revert`, build #3 passed; after pull request #4, `main` build #5 `v1.0.5` passed with five stages.
 
 > 🔐 I blur only my AWS account details and passwords. The server IP is visible on purpose: create your own.
+
+## 📸 Proof from the recording
+
+Every screenshot in this lesson is a frame from the real recorded run, nothing staged.
+
+| | |
+|---|---|
+| ![The new Mockito test alone: 1 run, 0 failures](screenshots/06-test-passes.png)<br><sub>The new Mockito test alone: 1 run, 0 failures</sub> | ![Coverage in Jenkins: line 94.74%, branch 92.59%](screenshots/10-coverage.png)<br><sub>Coverage in Jenkins: line 94.74%, branch 92.59%</sub> |
+| ![One header line removed: the build stops at the tests](screenshots/12-build-skipped.png)<br><sub>One header line removed: the build stops at the tests</sub> | ![1 failed, 30 passed: the test we already had caught it](screenshots/13-header-test-fails.png)<br><sub>1 failed, 30 passed: the test we already had caught it</sub> |
+| ![After git revert: green again](screenshots/15-green-again.png)<br><sub>After git revert: green again</sub> | ![main after PR #4: five stages, v1.0.5](screenshots/18-main-five-stages.png)<br><sub>main after PR #4: five stages, v1.0.5</sub> |
+
+---
 
 ## 📁 What's in this folder
 
@@ -19,15 +34,26 @@
 |---|---|
 | [`code/ContentControllerUnitTest.java`](code/ContentControllerUnitTest.java) | the plain Mockito unit test |
 | [`code/Jenkinsfile`](code/Jenkinsfile) | the full Jenkinsfile after this part, with the Unit tests stage |
-| [`images/`](images/) | 19 screenshots from the recorded run (27 Dec 2026), one per step |
+| [`screenshots/`](screenshots/) | 19 screenshots from the recorded run (27 Dec 2026), one per step |
 
 > ✅ Every step was tested many times on a separate test repo and test pipeline before recording. The only break is the one made on purpose.
 
-![Line 94.74%, branch 92.59%](images/10-coverage.png)
+![Line 94.74%, branch 92.59%](screenshots/10-coverage.png)
 
 ---
 
-## Unit test, integration test, what is the difference?
+## 🧠 The words you need first
+
+| Word | What it means |
+|---|---|
+| **Unit test** | tests one class on its own, with fakes for what it needs. Runs in milliseconds |
+| **Mock (Mockito)** | a fake object that returns what the test tells it to, so the test checks only our class |
+| **JUnit 5** | the standard test framework for Java. Jenkins reads its results after every build |
+| **Code coverage** | how much of the code the tests run. **Line** coverage counts lines, **branch** coverage counts each side of every `if` |
+| **JaCoCo** | the tool that measures coverage for Java. The Coverage plugin shows it in Jenkins per build and per file |
+| **git revert** | a new commit that undoes an old one. History stays honest, nobody force pushes `main` |
+
+**Unit test or Spring test?**
 
 | | Unit test | Spring test (what we had) |
 |---|---|---|
@@ -41,11 +67,11 @@ You want both. Many fast unit tests at the bottom, fewer slower tests above them
 
 Start the server (same Elastic IP), log in to Jenkins: main runs four stages from part 4.
 
-![Where we left off](images/01-where-we-left-off.png)
+![Where we left off](screenshots/01-where-we-left-off.png)
 
 **Manage Jenkins, Plugins, Available plugins**, search **Coverage**, install, no restart needed. It reads JaCoCo's XML report and draws charts per file, per package and across builds.
 
-![Coverage plugin installed](images/02-coverage-plugin.png)
+![Coverage plugin installed](screenshots/02-coverage-plugin.png)
 
 ## 2. Pull main, new branch
 
@@ -59,7 +85,7 @@ git branch -d feat/maven-build      # the squash merge warning is expected
 git switch -c feat/unit-tests
 ```
 
-![Pull main, new branch](images/03-pull-and-branch.png)
+![Pull main, new branch](screenshots/03-pull-and-branch.png)
 
 ## 3. A test we already have
 
@@ -78,7 +104,7 @@ void everyResponseCarriesSecurityHeaders() {
 }
 ```
 
-![The security headers test](images/04-existing-test.png)
+![The security headers test](screenshots/04-existing-test.png)
 
 `X-Frame-Options: DENY` stops other sites from loading ours inside a hidden frame, which is how clickjacking works. Remember this test.
 
@@ -114,7 +140,7 @@ class ContentControllerUnitTest {
 }
 ```
 
-![The new unit test](images/05-mockito-test.png)
+![The new unit test](screenshots/05-mockito-test.png)
 
 `@Mock` creates a fake `ContentService`. `when(...).thenReturn(...)` says what the fake returns. `verify` checks the controller really asked it, twice. No Spring, no web server, no files.
 
@@ -129,7 +155,7 @@ Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.168 s
 BUILD SUCCESS
 ```
 
-![One test, zero failures](images/06-test-passes.png)
+![One test, zero failures](screenshots/06-test-passes.png)
 
 The warning above the result is Mockito attaching its agent to the JVM. That, not our test, is most of the 3 seconds.
 
@@ -162,7 +188,7 @@ git --no-pager diff Jenkinsfile
     }
 ```
 
-![The Unit tests stage](images/07-unit-tests-stage.png)
+![The Unit tests stage](screenshots/07-unit-tests-stage.png)
 
 ```bash
 git add -A && git status --short
@@ -170,15 +196,15 @@ git commit -m "test: a Mockito unit test and a Unit tests stage"
 git push -u origin feat/unit-tests
 ```
 
-![Push](images/08-push.png)
+![Push](screenshots/08-push.png)
 
 Branch build #1: **Unit tests**, then **Build**.
 
-![Unit tests, then Build](images/09-unit-tests-then-build.png)
+![Unit tests, then Build](screenshots/09-unit-tests-then-build.png)
 
 The build page gets a **Coverage** link: line 94.74%, branch 92.59%.
 
-![Coverage per metric](images/10-coverage.png)
+![Coverage per metric](screenshots/10-coverage.png)
 
 ## 6. Break it on purpose
 
@@ -197,15 +223,15 @@ git commit -am "fix: allow the site in a partner iframe"
 git push
 ```
 
-![Just one line](images/11-header-removed.png)
+![Just one line](screenshots/11-header-removed.png)
 
 Red. **Unit tests** failed, so **Build** was skipped:
 
-![The build stops at the test stage](images/12-build-skipped.png)
+![The build stops at the test stage](screenshots/12-build-skipped.png)
 
 The test report says exactly why: 1 failed, 30 passed, and the failing test is the one from step 3.
 
-![1 failed, 30 passed](images/13-header-test-fails.png)
+![1 failed, 30 passed](screenshots/13-header-test-fails.png)
 
 The test did its job: a security header cannot disappear quietly. If the partner really needs framing, the right change is `Content-Security-Policy: frame-ancestors` with that one partner, reviewed, with the test updated in the same pull request.
 
@@ -219,9 +245,9 @@ git push
 
 `git revert` adds a new commit that undoes the bad one. History stays honest, and nobody needs a force push.
 
-![A new commit that undoes it](images/14-git-revert.png)
+![A new commit that undoes it](screenshots/14-git-revert.png)
 
-![Green again](images/15-green-again.png)
+![Green again](screenshots/15-green-again.png)
 
 ## 8. Pull request #4 and main
 
@@ -229,13 +255,13 @@ Compare and pull request, fill the template, wait for the checks, **Squash and m
 
 | | |
 |---|---|
-| ![Compare & pull request](images/16-pull-request.png) | ![Checks passed, squash merged](images/17-checks-and-merge.png) |
+| ![Compare & pull request](screenshots/16-pull-request.png) | ![Checks passed, squash merged](screenshots/17-checks-and-merge.png) |
 
-![main with five stages](images/18-main-five-stages.png)
+![main with five stages](screenshots/18-main-five-stages.png)
 
 Tested before it is built:
 
-![Tested before it is built](images/19-proof.png)
+![Tested before it is built](screenshots/19-proof.png)
 
 ## 9. Stop the server
 
@@ -243,7 +269,7 @@ EC2 console, **Instance state, Stop instance**.
 
 ---
 
-## Common errors
+## 🛠️ Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -255,3 +281,11 @@ EC2 console, **Instance state, Stop instance**.
 ---
 
 **Next:** [SonarQube and the Quality Gate](../06-sonarqube/README.md) · **Previous:** [Maven build and versioning](../04-maven/README.md) · **All parts:** [course README](../README.md)
+
+---
+
+## ➡️ Next
+
+[Part 6: SonarQube and the Quality Gate](../06-sonarqube/README.md).
+
+All code is in this repo, and every step is in the Dev.to article. Links are in the video description. Questions? Comment on the video.

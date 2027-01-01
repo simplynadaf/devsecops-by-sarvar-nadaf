@@ -8,6 +8,9 @@
 | 💰 Cost | two t3.medium servers in ap-south-1 (Jenkins from part 1 and the new SonarQube server), $0.0448 per hour each, plus a 30 GiB gp3 disk. Stop both when you are done |
 | 🎯 Result | `SCM Checkout, Gitleaks Secret Scan, Set Version, Unit Tests & Coverage, SonarQube SAST Analysis, SonarQube Quality Gate, Maven Build` on every build. A failed gate stops the pipeline before the jar is built |
 | 🧰 Needs | the state from [part 5](../05-unit-tests/README.md): unit tests and JaCoCo coverage on main, the clone on the Jenkins server |
+| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
+| 🌐 Course page | [devsecops.sarvarnadaf.com/parts/sonarqube-quality-gate](https://devsecops.sarvarnadaf.com/parts/sonarqube-quality-gate/) |
 
 **Measured in the recorded run:** SonarQube Community Build 26.12.0.136340 with PostgreSQL 18 (Docker), Jenkins 2.580.3 LTS, SonarQube Scanner plugin 2.19.1, sonar-maven-plugin 5.9.0.7382, Java 21. First analysis: 4 bugs, 3 vulnerabilities, 13 code smells, 83.3% coverage, 3.9% duplications, 32 unit tests. Our strict gate failed build #2 on 4 conditions, and Maven Build never ran. After the fix and a tuned gate: build #3 passed with 0 vulnerabilities and security rating A. Pull request #5 squash merged, main build #6 green with all seven stages (Unit Tests & Coverage 29 s, SonarQube SAST Analysis 21 s, Quality Gate 202 ms).
 
@@ -19,9 +22,9 @@ Every screenshot in this lesson is a frame from the real recorded run on 29 Dec 
 
 | | |
 |---|---|
-| ![SonarQube status UP](images/10-status-up.png)<br><sub>SonarQube 26.12.0.136340 says UP</sub> | ![Dashboard, first analysis](images/26-dashboard.png)<br><sub>First analysis: 4 bugs, 3 vulnerabilities, 13 code smells, 83.3% coverage</sub> |
-| ![Gate failed in Stage View](images/31-gate-failed.png)<br><sub>Build #2: the gate fails, Maven Build never runs</sub> | ![4 conditions failed](images/33-failed-conditions.png)<br><sub>SonarQube: 4 conditions failed</sub> |
-| ![Gate passed](images/36-gate-passed.png)<br><sub>Build #3: passed, 0 vulnerabilities, security A</sub> | ![main with seven stages](images/39-main-seven-stages.png)<br><sub>main build #6 after PR #5: all seven stages green</sub> |
+| ![SonarQube status UP](screenshots/10-status-up.png)<br><sub>SonarQube 26.12.0.136340 says UP</sub> | ![Dashboard, first analysis](screenshots/26-dashboard.png)<br><sub>First analysis: 4 bugs, 3 vulnerabilities, 13 code smells, 83.3% coverage</sub> |
+| ![Gate failed in Stage View](screenshots/31-gate-failed.png)<br><sub>Build #2: the gate fails, Maven Build never runs</sub> | ![4 conditions failed](screenshots/33-failed-conditions.png)<br><sub>SonarQube: 4 conditions failed</sub> |
+| ![Gate passed](screenshots/36-gate-passed.png)<br><sub>Build #3: passed, 0 vulnerabilities, security A</sub> | ![main with seven stages](screenshots/39-main-seven-stages.png)<br><sub>main build #6 after PR #5: all seven stages green</sub> |
 
 ---
 
@@ -34,7 +37,7 @@ Every screenshot in this lesson is a frame from the real recorded run on 29 Dec 
 | [`code/SonarPractice.java`](code/SonarPractice.java) | the practice class with mistakes on purpose (weak crypto, copy and paste, messy code) |
 | [`code/SonarPracticeTest.java`](code/SonarPracticeTest.java) | one test for it, so coverage has something to measure |
 | [`code/solutions/SonarPractice.java`](code/solutions/SonarPractice.java) | homework solution: every finding fixed |
-| [`images/`](images/) | 41 screenshots from the recorded run, one per step |
+| [`screenshots/`](screenshots/) | 41 screenshots from the recorded run, one per step |
 
 🎬 Watch the video, then follow the steps below. Every command is here, in the same order as on screen.
 
@@ -76,17 +79,17 @@ SonarQube runs Elasticsearch inside it, plus a database, so it gets its own serv
 | Security group | new: `sonarqube-sg`, SSH 22 and Custom TCP **9000** from anywhere | 9000 is the SonarQube web port. (Course rule: open to keep it simple. In a real team, allow only your VPN and the Jenkins server) |
 | Storage | **30 GiB** gp3 | search indexes and the database grow with every analysis. 8 GiB fills up |
 
-![Launch summary](images/01-launch-summary.png)
+![Launch summary](screenshots/01-launch-summary.png)
 
 | | |
 |---|---|
-| ![Port 9000 in the security group](images/02-port-9000.png) | ![30 GiB of storage](images/03-disk-30gib.png) |
+| ![Port 9000 in the security group](screenshots/02-port-9000.png) | ![30 GiB of storage](screenshots/03-disk-30gib.png) |
 
 ### Elastic IP
 
 Jenkins will call SonarQube by IP and SonarQube calls Jenkins back, so the IP must not change after a stop and start. **EC2, Elastic IPs, Allocate, then Actions, Associate** to `sonarqube-server`.
 
-![Elastic IP associated](images/04-eip-associate.png)
+![Elastic IP associated](screenshots/04-eip-associate.png)
 
 > ⚠️ When you associate, double check you picked the SonarQube server. Associating to the Jenkins server would replace Jenkins' own Elastic IP.
 
@@ -105,7 +108,7 @@ sudo sysctl --system | grep max_map
 
 Expected: `vm.max_map_count = 524288`. SonarQube does not start without it. The file in `/etc/sysctl.d/` makes it survive a reboot.
 
-![vm.max_map_count](images/05-max-map-count.png)
+![vm.max_map_count](screenshots/05-max-map-count.png)
 
 ### 2.2 Docker
 
@@ -116,7 +119,7 @@ sudo systemctl enable --now docker && systemctl is-active docker
 
 Expected: `active`. Real teams run SonarQube from the official image: the same version everywhere and easy upgrades.
 
-![Docker active](images/06-docker-active.png)
+![Docker active](screenshots/06-docker-active.png)
 
 ### 2.3 Network and volumes
 
@@ -127,7 +130,7 @@ for v in sonarqube_data sonarqube_extensions sonarqube_logs postgres_data; do su
 
 Named volumes keep the data when a container is replaced during an upgrade.
 
-![Network and volumes](images/07-network-volumes.png)
+![Network and volumes](screenshots/07-network-volumes.png)
 
 ### 2.4 PostgreSQL 18
 
@@ -141,7 +144,7 @@ sudo docker run -d --name sonar-db --network sonarnet --restart unless-stopped \
 
 > PostgreSQL 18 images keep data under `/var/lib/postgresql` (not `.../data` like older versions).
 
-![PostgreSQL running](images/08-postgres.png)
+![PostgreSQL running](screenshots/08-postgres.png)
 
 ### 2.5 SonarQube Community Build, pinned
 
@@ -161,7 +164,7 @@ sudo docker run -d --name sonarqube --network sonarnet --restart unless-stopped 
 | `SONAR_JDBC_*` | the database address and login; `sonar-db` resolves inside `sonarnet` |
 | `--restart unless-stopped` | comes back after a reboot |
 
-![SonarQube image pinned](images/09-sonarqube-pinned.png)
+![SonarQube image pinned](screenshots/09-sonarqube-pinned.png)
 
 ### 2.6 Wait until it is UP
 
@@ -171,7 +174,7 @@ until curl -s localhost:9000/api/system/status | grep -q UP; do sleep 5; done; c
 
 Expected: `{"id":"...","version":"26.12.0.136340","status":"UP"}`. The first start takes a minute or two while it creates the database tables.
 
-![Status UP](images/10-status-up.png)
+![Status UP](screenshots/10-status-up.png)
 
 ---
 
@@ -179,19 +182,19 @@ Expected: `{"id":"...","version":"26.12.0.136340","status":"UP"}`. The first sta
 
 Open `http://<SONARQUBE_ELASTIC_IP>:9000`, log in with `admin` / `admin`, and set a new password right away.
 
-![First login](images/11-first-login.png)
+![First login](screenshots/11-first-login.png)
 
 ### 3.1 Standard Experience
 
 **Administration, Configuration, General Settings, Mode: Standard Experience, Save.** SonarQube has two modes. MQR (the new one) groups issues by software qualities. Standard uses the classic words every team uses: bugs, vulnerabilities, code smells. We use Standard for learning.
 
-![Standard Experience](images/12-standard-mode.png)
+![Standard Experience](screenshots/12-standard-mode.png)
 
 ### 3.2 Private projects by default
 
 **Administration, Projects, Management, Default visibility of new projects: Private.** Code is private in real teams.
 
-![Private by default](images/13-private-default.png)
+![Private by default](screenshots/13-private-default.png)
 
 ### 3.3 Our own quality profile
 
@@ -199,7 +202,7 @@ Open `http://<SONARQUBE_ELASTIC_IP>:9000`, log in with `admin` / `admin`, and se
 
 Extending, not copying: you can turn rules on or off in your profile, and you still get SonarQube's rule updates from the parent.
 
-![DevSecOps Java Profile as default](images/14-quality-profile.png)
+![DevSecOps Java Profile as default](screenshots/14-quality-profile.png)
 
 ### 3.4 The project
 
@@ -214,7 +217,7 @@ Extending, not copying: you can turn rules on or off in your profile, and you st
 
 SonarQube offers a Jenkins tutorial here. We do the same steps by hand so you understand each one.
 
-![Project created](images/15-project.png)
+![Project created](screenshots/15-project.png)
 
 ### 3.5 A project analysis token
 
@@ -222,7 +225,7 @@ SonarQube offers a Jenkins tutorial here. We do the same steps by hand so you un
 
 A project token can only analyse this one project. If it leaks, the damage is small, and it expires on its own.
 
-![Token generated](images/16-token.png)
+![Token generated](screenshots/16-token.png)
 
 ### 3.6 Webhook back to Jenkins
 
@@ -236,7 +239,7 @@ A project token can only analyse this one project. If it leaks, the damage is sm
 
 When an analysis finishes, SonarQube calls this URL with the quality gate result. That is what the Quality Gate stage waits for. Use Jenkins' public Elastic IP: SonarQube refuses webhooks to private addresses.
 
-![Webhook](images/17-webhook.png)
+![Webhook](screenshots/17-webhook.png)
 
 ---
 
@@ -248,7 +251,7 @@ Log in to Jenkins (start the server first, same Elastic IP as last time).
 
 **Manage Jenkins, Plugins, Available plugins**, search `SonarQube Scanner`, Install. No restart needed.
 
-![SonarQube Scanner plugin installed](images/18-scanner-plugin.png)
+![SonarQube Scanner plugin installed](screenshots/18-scanner-plugin.png)
 
 ### 4.2 Two credentials
 
@@ -261,7 +264,7 @@ Log in to Jenkins (start the server first, same Elastic IP as last time).
 
 The token lives in Jenkins, never in the Jenkinsfile.
 
-![Credentials](images/19-credentials.png)
+![Credentials](screenshots/19-credentials.png)
 
 ### 4.3 The SonarQube server
 
@@ -276,7 +279,7 @@ The token lives in Jenkins, never in the Jenkinsfile.
 
 Save.
 
-![SonarQube server in Jenkins](images/20-sonar-server.png)
+![SonarQube server in Jenkins](screenshots/20-sonar-server.png)
 
 ---
 
@@ -310,7 +313,7 @@ nano Jenkinsfile
 
 In nano: `Ctrl+\` (replace), type the old name, Enter, the new name, Enter, `A` (all).
 
-![Renamed stages](images/21-rename-stages.png)
+![Renamed stages](screenshots/21-rename-stages.png)
 
 ### 5.2 The two SonarQube stages
 
@@ -352,7 +355,7 @@ Why before Maven Build? Don't spend time packaging code that fails the gate.
 grep -n "stage('" Jenkinsfile
 ```
 
-![Seven stages](images/22-new-stages.png)
+![Seven stages](screenshots/22-new-stages.png)
 
 ### 5.3 Practice code with mistakes on purpose
 
@@ -366,7 +369,7 @@ nano app/src/test/java/com/sarvarnadaf/devsecops/practice/SonarPracticeTest.java
 
 Content: [`code/SonarPractice.java`](code/SonarPractice.java) and [`code/SonarPracticeTest.java`](code/SonarPracticeTest.java).
 
-![Practice code](images/23-practice-code.png)
+![Practice code](screenshots/23-practice-code.png)
 
 ### 5.4 Commit and push
 
@@ -378,7 +381,7 @@ git push -u origin feat/sonarqube
 
 The pre-commit Gitleaks hook from part 3 runs first: `no leaks found`.
 
-![Push](images/24-push.png)
+![Push](screenshots/24-push.png)
 
 ---
 
@@ -386,7 +389,7 @@ The pre-commit Gitleaks hook from part 3 runs first: `no leaks found`.
 
 Branch build #1 is green and the **SonarQube Quality Gate** stage passed. Hmm. That is the default gate, **Sonar way**: it only checks **new code**, and on the very first analysis nothing is new yet. So everything passes. We fix that in step 8.
 
-![First build, gate passed](images/25-first-gate-passed.png)
+![First build, gate passed](screenshots/25-first-gate-passed.png)
 
 ---
 
@@ -394,7 +397,7 @@ Branch build #1 is green and the **SonarQube Quality Gate** stage passed. Hmm. T
 
 Click the SonarQube link on the build page, then **Overall Code**.
 
-![Dashboard](images/26-dashboard.png)
+![Dashboard](screenshots/26-dashboard.png)
 
 | Measure | First analysis | What it tells you |
 |---|---|---|
@@ -412,13 +415,13 @@ Also worth a click: **Code** (files with issues, coverage and duplications per f
 
 **Measures, Coverage, Unit tests: 32.** Every test from our pipeline.
 
-![32 unit tests](images/27-unit-tests.png)
+![32 unit tests](screenshots/27-unit-tests.png)
 
 ### 7.2 Accept a false positive
 
 **Issues**, the "unbound template variable" issue: we checked, it is fine in our app. Don't ignore it silently. Status, **Accept**, write the reason, Change status. Bugs go from 4 to 3, Accepted issues 1.
 
-![Accept an issue with a reason](images/28-accept-issue.png)
+![Accept an issue with a reason](screenshots/28-accept-issue.png)
 
 ---
 
@@ -433,17 +436,17 @@ Also worth a click: **Code** (files with issues, coverage and duplications per f
 | Security Rating | is worse than A |
 | Duplicated Lines (%) | is greater than 3% |
 
-![DevSecOps Quality Gate](images/29-quality-gate.png)
+![DevSecOps Quality Gate](screenshots/29-quality-gate.png)
 
 Then the project, **Project Settings, Quality Gate, Always use a specific Quality Gate: DevSecOps Quality Gate**, Save.
 
-![Assign the gate](images/30-assign-gate.png)
+![Assign the gate](screenshots/30-assign-gate.png)
 
 ### 8.1 Run it again: red
 
 **Build Now** on `feat/sonarqube`. Build #2: **SonarQube Quality Gate** fails and **Maven Build** never runs.
 
-![Gate failed in Stage View](images/31-gate-failed.png)
+![Gate failed in Stage View](screenshots/31-gate-failed.png)
 
 The console says why:
 
@@ -452,11 +455,11 @@ SonarQube task '...' completed. Quality gate is 'ERROR'
 ERROR: Pipeline aborted due to quality gate failure: ERROR
 ```
 
-![Pipeline aborted](images/32-console-aborted.png)
+![Pipeline aborted](screenshots/32-console-aborted.png)
 
 And SonarQube: **4 conditions failed**: reliability, security, coverage and duplications.
 
-![4 conditions failed](images/33-failed-conditions.png)
+![4 conditions failed](screenshots/33-failed-conditions.png)
 
 ---
 
@@ -475,7 +478,7 @@ nano app/src/main/java/com/sarvarnadaf/devsecops/practice/SonarPractice.java
 | `Cipher.getInstance("DES")` | `Cipher.getInstance("AES/GCM/NoPadding")` |
 | `SSLContext.getInstance("TLSv1")` | `SSLContext.getInstance("TLSv1.3")` |
 
-![Strong crypto](images/34-fix-crypto.png)
+![Strong crypto](screenshots/34-fix-crypto.png)
 
 ### 9.2 A gate the team can pass
 
@@ -488,7 +491,7 @@ A gate nobody can pass gets switched off. Keep security strict, set the rest to 
 | Coverage | less than 85% | less than 80% |
 | Duplicated Lines (%) | greater than 3% | greater than 5% |
 
-![Tuned gate](images/35-tuned-gate.png)
+![Tuned gate](screenshots/35-tuned-gate.png)
 
 ```bash
 git commit -am "fix: strong cipher (AES/GCM) and TLS 1.3 in the practice code"
@@ -497,7 +500,7 @@ git push
 
 Build #3: green. SonarQube: **Passed**, vulnerabilities 0, security A. The bugs and smells are still there on purpose: they are your homework.
 
-![Gate passed](images/36-gate-passed.png)
+![Gate passed](screenshots/36-gate-passed.png)
 
 ---
 
@@ -507,7 +510,7 @@ Open the pull request from the GitHub banner, fill the template, Create. The PR 
 
 | | |
 |---|---|
-| ![Pull request #5](images/37-pull-request.png) | ![Merged](images/38-merged.png) |
+| ![Pull request #5](screenshots/37-pull-request.png) | ![Merged](screenshots/38-merged.png) |
 
 main build #6, all green:
 
@@ -515,17 +518,17 @@ main build #6, all green:
 |---|---|---|---|---|---|---|
 | 1 s | 1 s | 173 ms | 29 s | 21 s | 202 ms | 10 s |
 
-![main with seven stages](images/39-main-seven-stages.png)
+![main with seven stages](screenshots/39-main-seven-stages.png)
 
 Read it like a sentence: check out the code, scan for secrets, set the version, run the tests, let SonarQube read the code, pass its gate, then build.
 
-![Read it like a sentence](images/40-proof.png)
+![Read it like a sentence](screenshots/40-proof.png)
 
 ### Stop both servers
 
 EC2 console, select `jenkins-server` and `sonarqube-server`, **Instance state, Stop instance**. The Elastic IPs stay, so next time everything has the same address. (An Elastic IP on a stopped instance is billed per hour, so release it when you finish the course.)
 
-![Both servers stopping](images/41-servers-stopped.png)
+![Both servers stopping](screenshots/41-servers-stopped.png)
 
 ---
 
@@ -535,7 +538,7 @@ Fix the remaining 3 bugs and 13 code smells in `SonarPractice.java`, push, and w
 
 ---
 
-## Common errors
+## 🛠️ Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -547,8 +550,10 @@ Fix the remaining 3 bugs and 13 code smells in `SonarPractice.java`, push, and w
 
 ---
 
-## Next
+## ➡️ Next
 
 [Part 7](../07-semgrep/README.md): **Semgrep**, a second pair of eyes on our own code, with security rules written by the community.
 
 📺 Video and ✍️ article links are in the YouTube description. Questions? Comment on the video.
+
+All code is in this repo, and every step is in the Dev.to article. Links are in the video description. Questions? Comment on the video.

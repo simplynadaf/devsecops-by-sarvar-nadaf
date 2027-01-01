@@ -8,6 +8,9 @@
 | 💰 Cost | the two t3.medium servers from part 6 (Jenkins and SonarQube) in ap-south-1, $0.0448 per hour each while they run. The NVD API key and Dependency-Check are free. Stop both servers when you finish |
 | 🎯 Result | `SCM Checkout, Gitleaks Secret Scan, Semgrep SAST Scan, Set Version, OWASP Dependency Check, Unit Tests & Coverage, SonarQube SAST Analysis, SonarQube Quality Gate, Maven Build` on every build. A library with a CVSS score of 7 or more stops the pipeline before the tests, SonarQube and the build |
 | 🧰 Needs | the state from [part 7](../07-semgrep/README.md): Semgrep on main, both servers with their Elastic IPs, and a free [NVD API key](https://nvd.nist.gov/developers/request-an-api-key) |
+| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
+| 🌐 Course page | [devsecops.sarvarnadaf.com/parts/owasp-dependency-check](https://devsecops.sarvarnadaf.com/parts/owasp-dependency-check/) |
 
 **Measured in the recorded run (30 Dec 2026):** dependency-check-maven 13.1.0, OWASP Dependency-Check Jenkins plugin 5.7.0, Jenkins 2.580.3 LTS. Branch build #1: green; the first NVD download took 4 min 40 s for 456,348 records (the whole stage 6 min 24 s), 0 known vulnerabilities. Build #2 with Log4j 2.14.1: red at OWASP Dependency Check in 23 s, 9 vulnerabilities (2 Critical, 7 Medium), 5 with a CVSS score of 7 or more, and none of the later stages ran. Build #3 with Log4j 2.26.1: green, the stage took 22 s. Pull request #7 squash merged, main build #8 (v1.0.8) green with all nine stages. The NVD key never appeared in any build log.
 
@@ -19,9 +22,9 @@ Every screenshot in this lesson is a frame from the real recorded run, nothing s
 
 | | |
 |---|---|
-| ![The stage](images/14-nine-stages.png)<br><sub>Nine stages, OWASP Dependency Check after Set Version</sub> | ![Red at Dependency-Check](images/20-red-at-dependency-check.png)<br><sub>Build #2: red at OWASP Dependency Check, nothing after it ran</sub> |
-| ![Severity distribution](images/22-severity-distribution.png)<br><sub>Every vulnerability by severity, inside Jenkins</sub> | ![Console](images/21-console-cvss.png)<br><sub>The console: Log4Shell, CVE-2021-44228, CVSS 10.0</sub> |
-| ![Trend](images/27-trend-spike-then-zero.png)<br><sub>Build #3 after the upgrade: the trend spikes, then drops to zero</sub> | ![main with nine stages](images/33-nine-stages-main.png)<br><sub>main build #8 after PR #7: all nine stages green</sub> |
+| ![The stage](screenshots/14-nine-stages.png)<br><sub>Nine stages, OWASP Dependency Check after Set Version</sub> | ![Red at Dependency-Check](screenshots/20-red-at-dependency-check.png)<br><sub>Build #2: red at OWASP Dependency Check, nothing after it ran</sub> |
+| ![Severity distribution](screenshots/22-severity-distribution.png)<br><sub>Every vulnerability by severity, inside Jenkins</sub> | ![Console](screenshots/21-console-cvss.png)<br><sub>The console: Log4Shell, CVE-2021-44228, CVSS 10.0</sub> |
+| ![Trend](screenshots/27-trend-spike-then-zero.png)<br><sub>Build #3 after the upgrade: the trend spikes, then drops to zero</sub> | ![main with nine stages](screenshots/33-nine-stages-main.png)<br><sub>main build #8 after PR #7: all nine stages green</sub> |
 
 ---
 
@@ -33,7 +36,7 @@ Every screenshot in this lesson is a frame from the real recorded run, nothing s
 | [`code/Jenkinsfile`](code/Jenkinsfile) | the full Jenkinsfile after this part, nine stages |
 | [`code/log4j-vulnerable.xml`](code/log4j-vulnerable.xml) | the teammate's dependency, Log4j 2.14.1 (do not use) |
 | [`code/log4j-fixed.xml`](code/log4j-fixed.xml) | the fix, Log4j 2.26.1 |
-| [`images/`](images/) | 34 screenshots from the recorded run, one per step |
+| [`screenshots/`](screenshots/) | 34 screenshots from the recorded run, one per step |
 
 🎬 Watch the video, then follow the steps below. Every command is here, in the same order as on screen.
 
@@ -66,7 +69,7 @@ Dependency-Check downloads its data from the NVD. Without a key that download is
 
 It is free and takes two minutes. Treat the key like a password: it goes into Jenkins as a secret, never into the Jenkinsfile or the repo.
 
-![NVD](images/02-nvd.png)
+![NVD](screenshots/02-nvd.png)
 
 ---
 
@@ -74,13 +77,13 @@ It is free and takes two minutes. Treat the key like a password: it goes into Je
 
 Start both servers (same Elastic IPs as last time) and log in to Jenkins. main from part 7, eight stages, is where we left off.
 
-![Where we left off](images/01-where-we-left-off.png)
+![Where we left off](screenshots/01-where-we-left-off.png)
 
 **Manage Jenkins, Plugins, Available plugins**, search `dependency-check`, tick **OWASP Dependency-Check**, Install. No restart needed. The plugin only shows the results; the scan itself runs through Maven, so there is nothing to install on the server.
 
 | | |
 |---|---|
-| ![Dependency-Check plugin](images/03-dependency-check-plugin.png) | ![Installed](images/04-plugin-installed.png) |
+| ![Dependency-Check plugin](screenshots/03-dependency-check-plugin.png) | ![Installed](screenshots/04-plugin-installed.png) |
 
 ---
 
@@ -95,7 +98,7 @@ Start both servers (same Elastic IPs as last time) and log in to Jenkins. main f
 | ID | `nvd-api-key` |
 | Description | `NVD API key for OWASP Dependency-Check` |
 
-![Credential](images/05-nvd-key-credential.png)
+![Credential](screenshots/05-nvd-key-credential.png)
 
 ---
 
@@ -109,7 +112,7 @@ df -h /
 
 In the recording: `8.0G` size, `2.8G` available. Plenty.
 
-![Disk](images/06-disk-space.png)
+![Disk](screenshots/06-disk-space.png)
 
 ```bash
 cd devsecops-by-sarvar-nadaf
@@ -120,7 +123,7 @@ git switch -c feat/dependency-check
 
 | | |
 |---|---|
-| ![Pull main](images/07-pull-main.png) | ![New branch](images/08-new-branch.png) |
+| ![Pull main](screenshots/07-pull-main.png) | ![New branch](screenshots/08-new-branch.png) |
 
 ---
 
@@ -169,15 +172,15 @@ What each part does:
 
 | | |
 |---|---|
-| ![Pinned](images/09-stage-pinned.png) | ![Key](images/10-stage-key.png) |
-| ![Data directory](images/11-stage-data-dir.png) | ![CVSS 7](images/12-stage-cvss-7.png) |
-| ![Report even when red](images/13-stage-report.png) | |
+| ![Pinned](screenshots/09-stage-pinned.png) | ![Key](screenshots/10-stage-key.png) |
+| ![Data directory](screenshots/11-stage-data-dir.png) | ![CVSS 7](screenshots/12-stage-cvss-7.png) |
+| ![Report even when red](screenshots/13-stage-report.png) | |
 
 ```bash
 grep -n "stage('" Jenkinsfile
 ```
 
-![Nine stages](images/14-nine-stages.png)
+![Nine stages](screenshots/14-nine-stages.png)
 
 ```bash
 git add -A && git status --short
@@ -185,7 +188,7 @@ git commit -m "ci: OWASP Dependency-Check with the NVD key from Jenkins credenti
 git push -u origin feat/dependency-check
 ```
 
-![Push](images/15-push.png)
+![Push](screenshots/15-push.png)
 
 ---
 
@@ -193,11 +196,11 @@ git push -u origin feat/dependency-check
 
 The first build downloads the whole NVD: 456,348 records in 4 min 40 s in the recording. The video skips most of it. Later builds only fetch the updates.
 
-![NVD download](images/16-nvd-download.png)
+![NVD download](screenshots/16-nvd-download.png)
 
 Branch build #1: green, **0** known vulnerabilities in our libraries.
 
-![First build green](images/17-first-build-green.png)
+![First build green](screenshots/17-first-build-green.png)
 
 > 🧪 **From my testing:** without a key, the first download failed after 2.5 minutes with `NVD Returned Status Code: 429`. With `-DnvdApiDelay=12000` it finished, after 48 minutes. Get the key.
 
@@ -219,7 +222,7 @@ nano app/pom.xml
         </dependency>
 ```
 
-![Log4j 2.14.1](images/18-log4j-2-14-1.png)
+![Log4j 2.14.1](screenshots/18-log4j-2-14-1.png)
 
 ```bash
 git add -A && git status --short
@@ -227,7 +230,7 @@ git commit -m "feat: Log4j for audit logging"
 git push
 ```
 
-![Push](images/19-push-break.png)
+![Push](screenshots/19-push-break.png)
 
 ---
 
@@ -235,7 +238,7 @@ git push
 
 Build #2 fails at **OWASP Dependency Check** after 23 s. Unit Tests & Coverage, both SonarQube stages and Maven Build never ran.
 
-![Red at Dependency-Check](images/20-red-at-dependency-check.png)
+![Red at Dependency-Check](screenshots/20-red-at-dependency-check.png)
 
 The console says why:
 
@@ -244,15 +247,15 @@ The console says why:
 [ERROR] log4j-core-2.14.1.jar (pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1, ...): CVE-2021-44832(8.5), CVE-2021-44228(10.0), CVE-2026-34480(7.5), CVE-2021-45046(9.0), CVE-2026-34479(7.5)
 ```
 
-![Console](images/21-console-cvss.png)
+![Console](screenshots/21-console-cvss.png)
 
 On the build page, **Dependency-Check**: the severity bar (2 Critical in red, 7 Medium in amber), then every vulnerability with its library, CVE, severity and weakness. Click a row for the description, the scores and links to read more.
 
 | | |
 |---|---|
-| ![Severity distribution](images/22-severity-distribution.png) | ![Critical first](images/23-critical-first.png) |
+| ![Severity distribution](screenshots/22-severity-distribution.png) | ![Critical first](screenshots/23-critical-first.png) |
 
-![Details](images/24-vulnerability-details.png)
+![Details](screenshots/24-vulnerability-details.png)
 
 **Five fail the gate, but only two say Critical?** A CVE can have scores from different CVSS versions. The page groups by the NVD's main severity, while `failBuildOnCVSS` looks at the highest score of any version. For example `CVE-2021-44832` is Medium in CVSS v3 (6.6) but 8.5 in CVSS v2. Same CVEs, two ways to look at them.
 
@@ -268,7 +271,7 @@ Log4j 2.26.1 is the latest stable 2.x version, with no known High or Critical vu
 nano app/pom.xml        # change 2.14.1 to 2.26.1
 ```
 
-![Log4j 2.26.1](images/25-log4j-2-26-1.png)
+![Log4j 2.26.1](screenshots/25-log4j-2-26-1.png)
 
 ```bash
 git add -A && git status --short
@@ -276,11 +279,11 @@ git commit -m "fix: Log4j 2.26.1, no known High or Critical vulnerabilities"
 git push
 ```
 
-![Push](images/26-push-fix.png)
+![Push](screenshots/26-push-fix.png)
 
 Build #3: all green, the stage took 22 s. The Dependency-Check Trend on the branch page shows the spike from build #2 and the drop back to zero.
 
-![Trend](images/27-trend-spike-then-zero.png)
+![Trend](screenshots/27-trend-spike-then-zero.png)
 
 ---
 
@@ -290,8 +293,8 @@ Open the pull request from the GitHub banner, fill the template, Create. The che
 
 | | |
 |---|---|
-| ![Compare & pull request](images/28-compare-pr.png) | ![Pull request #7](images/29-pull-request.png) |
-| ![Checks green](images/30-checks-green.png) | ![Merged](images/31-merged.png) |
+| ![Compare & pull request](screenshots/28-compare-pr.png) | ![Pull request #7](screenshots/29-pull-request.png) |
+| ![Checks green](screenshots/30-checks-green.png) | ![Merged](screenshots/31-merged.png) |
 
 main build #8 (v1.0.8), all green:
 
@@ -299,17 +302,17 @@ main build #8 (v1.0.8), all green:
 |---|---|---|---|---|---|---|---|---|
 | 3 s | 2 s | 8 s | 0.1 s | 21 s | 32 s | 21 s | 1 s | 10 s |
 
-![main green](images/32-main-green.png)
+![main green](screenshots/32-main-green.png)
 
 Read it like a sentence: check out, scan for secrets, scan our code, set the version, check our libraries, test, let SonarQube judge it, and only then build.
 
-![Nine stages on main](images/33-nine-stages-main.png)
+![Nine stages on main](screenshots/33-nine-stages-main.png)
 
 ### Stop both servers
 
 EC2 console, select `jenkins-server` and `sonarqube-server`, **Instance state, Stop instance**. The Elastic IPs stay.
 
-![Both servers stopping](images/34-servers-stopping.png)
+![Both servers stopping](screenshots/34-servers-stopping.png)
 
 ---
 
@@ -320,7 +323,7 @@ EC2 console, select `jenkins-server` and `sonarqube-server`, **Instance state, S
 
 ---
 
-## Common errors
+## 🛠️ Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -333,8 +336,10 @@ EC2 console, select `jenkins-server` and `sonarqube-server`, **Instance state, S
 
 ---
 
-## Next
+## ➡️ Next
 
 Part 9: **Nexus**, a proper home for the jar we build.
 
 📺 Video and ✍️ article links are in the YouTube description. Questions? Comment on the video.
+
+All code is in this repo, and every step is in the Dev.to article. Links are in the video description. Questions? Comment on the video.

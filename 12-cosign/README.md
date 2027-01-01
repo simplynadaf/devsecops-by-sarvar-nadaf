@@ -8,6 +8,9 @@
 | 💰 Cost | Jenkins on a t3.medium ($0.0448 per hour) and the tools server on a t3.large ($0.0896 per hour), in ap-south-1, only while they run. Cosign is free and open source. Stop both servers when you finish |
 | 🎯 Result | seventeen stages: the fifteen from part 11, then `Cosign Image Signing` and `Cosign Signature Verify`, both on main only. Every image main pushes is signed, and the signature sits next to it on Docker Hub |
 | 🧰 Needs | the state from [part 11](../11-trivy/README.md): main pushes `sarvar04/devsecops-course-site:<version>` and `:latest` to Docker Hub, with the `dockerhub` credential in Jenkins |
+| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
+| 🌐 Course page | [devsecops.sarvarnadaf.com/parts/cosign-image-signing](https://devsecops.sarvarnadaf.com/parts/cosign-image-signing/) |
 
 **Measured in the recorded run (31 Dec 2026):** Cosign v3.1.7, checked against its SHA-256 on the server and in every build. Before this part, `cosign verify` on release 1.0.16 said `Error: no signatures found`. The key pair: `cosign.key` 653 bytes (encrypted with a password), `cosign.pub` 178 bytes. Branch build #1: green, Docker Hub Push and both Cosign stages skipped because it is a branch. Pull request #12: its own build green, squash merged. Main build #17 made release **1.0.17**: Docker Hub Push 18.5 s, Cosign Image Signing 13.3 s, Cosign Signature Verify 3.6 s. The signed digest: `sha256:e93a7a1aae7b61aa05d5d5a14d261a29b28269b286d898c482d507a2cb8ffb64`. Then `cosign verify` from the terminal passed too, with the same public key.
 
@@ -19,9 +22,9 @@ Every screenshot in this lesson is a frame from the real recorded run, nothing s
 
 | | |
 |---|---|
-| ![Unsigned](images/05-verify-unsigned-no-signatures.png)<br><sub>Before: release 1.0.16 has no signature</sub> | ![Sign the digest](images/10-sign-the-digest.png)<br><sub>We sign the digest, not a tag</sub> |
-| ![Skipped on branch](images/17-cosign-skipped-on-branch.png)<br><sub>Branch build: Cosign skipped, only main signs</sub> | ![Main seventeen green](images/22-main-cosign-stages-green.png)<br><sub>Main #17: both Cosign stages green</sub> |
-| ![Pushing signature](images/24-pushing-signature.png)<br><sub>The signature pushed to Docker Hub</sub> | ![Terminal verify](images/26-terminal-verify-ok.png)<br><sub>Anyone can verify 1.0.17 with `cosign.pub`</sub> |
+| ![Unsigned](screenshots/05-verify-unsigned-no-signatures.png)<br><sub>Before: release 1.0.16 has no signature</sub> | ![Sign the digest](screenshots/10-sign-the-digest.png)<br><sub>We sign the digest, not a tag</sub> |
+| ![Skipped on branch](screenshots/17-cosign-skipped-on-branch.png)<br><sub>Branch build: Cosign skipped, only main signs</sub> | ![Main seventeen green](screenshots/22-main-cosign-stages-green.png)<br><sub>Main #17: both Cosign stages green</sub> |
+| ![Pushing signature](screenshots/24-pushing-signature.png)<br><sub>The signature pushed to Docker Hub</sub> | ![Terminal verify](screenshots/26-terminal-verify-ok.png)<br><sub>Anyone can verify 1.0.17 with `cosign.pub`</sub> |
 
 ---
 
@@ -32,7 +35,7 @@ Every screenshot in this lesson is a frame from the real recorded run, nothing s
 | [`code/cosign-stages.groovy`](code/cosign-stages.groovy) | the two Cosign stages, pasted after Docker Hub Push |
 | [`code/Jenkinsfile`](code/Jenkinsfile) | the full Jenkinsfile after this part, seventeen stages |
 | [`../cosign.pub`](../cosign.pub) | the public key at the root of the repo. The pipeline verifies with it, and so can you |
-| [`images/`](images/) | 28 screenshots from the recorded run, one per step |
+| [`screenshots/`](screenshots/) | 28 screenshots from the recorded run, one per step |
 
 🎬 Watch the video, then follow the steps below. Every command is here, in the same order as on screen.
 
@@ -56,11 +59,11 @@ Every screenshot in this lesson is a frame from the real recorded run, nothing s
 
 Main, fifteen stages, all green. Main pushes the image to Docker Hub, but nobody can prove that our pipeline pushed it.
 
-![Where we left off](images/01-where-we-left-off.png)
+![Where we left off](screenshots/01-where-we-left-off.png)
 
 On Docker Hub, `1.0.16`, `1.0.15` and `latest` are public, so anyone can pull them.
 
-![Docker Hub tags](images/02-docker-hub-unsigned-tags.png)
+![Docker Hub tags](screenshots/02-docker-hub-unsigned-tags.png)
 
 ---
 
@@ -77,7 +80,7 @@ cosign version | grep GitVersion
 
 Expected: `cosign: OK`, then `GitVersion: v3.1.7`. We need Cosign here only to make the keys and to check things by hand. The pipeline downloads its own pinned copy.
 
-![Install and checksum](images/03-cosign-install-checksum.png)
+![Install and checksum](screenshots/03-cosign-install-checksum.png)
 
 ---
 
@@ -101,7 +104,7 @@ ls -l cosign.* && cat cosign.pub
 -----END PUBLIC KEY-----
 ```
 
-![Key pair](images/04-generate-key-pair.png)
+![Key pair](screenshots/04-generate-key-pair.png)
 
 > 🔐 You saw my key and its password in the video. I'm not hiding them because I delete them right after this recording, so they won't work. Create your own and use your own, and never share yours.
 
@@ -119,7 +122,7 @@ Error: no signatures found
 
 That is the problem we fix today: nobody can tell who built this image.
 
-![No signatures found](images/05-verify-unsigned-no-signatures.png)
+![No signatures found](screenshots/05-verify-unsigned-no-signatures.png)
 
 ---
 
@@ -138,7 +141,7 @@ base64 -w0 cosign.key; echo
 | `cosign-private-key` | the base64 line from above | Cosign private key, encrypted, base64 |
 | `cosign-password` | the password you typed in step 3 | Password of the Cosign private key |
 
-![Both credentials](images/06-jenkins-credentials-key-password.png)
+![Both credentials](screenshots/06-jenkins-credentials-key-password.png)
 
 ---
 
@@ -152,7 +155,7 @@ shred -u cosign.key && ls cosign.*
 
 Only `cosign.pub` is left.
 
-![Shred](images/07-shred-private-key.png)
+![Shred](screenshots/07-shred-private-key.png)
 
 ---
 
@@ -168,7 +171,7 @@ cp ~/cosign.pub . && ls cosign.pub
 
 `git branch -d` printed a warning that `feat/trivy` was merged on GitHub but not into our local main. That's normal after a squash merge, and the branch was deleted.
 
-![New branch and cosign.pub](images/08-pull-new-branch-cosign-pub.png)
+![New branch and cosign.pub](screenshots/08-pull-new-branch-cosign-pub.png)
 
 ---
 
@@ -178,23 +181,23 @@ Open the Jenkinsfile in nano and paste [`code/cosign-stages.groovy`](code/cosign
 
 **Pinned version and checksum.** The same rule as Trivy: a fixed version, checked on every build, so a changed download fails the build.
 
-![Pinned](images/09-cosign-pinned-sha256.png)
+![Pinned](screenshots/09-cosign-pinned-sha256.png)
 
 **Sign the digest, not a tag.** `docker inspect` gives us the digest Docker Hub returned when Docker Hub Push uploaded the image. We save it to `image-digest.txt` so the verify stage checks exactly the same image.
 
-![Digest](images/10-sign-the-digest.png)
+![Digest](screenshots/10-sign-the-digest.png)
 
 **The private key stays in memory.** It's decoded into the variable `COSIGN_KEY`, never into a file. `set +x` matters: Jenkins prints every command it runs, and it masks only the stored base64 form, not the decoded key. I found this in my test pipeline, where the decoded key showed up in the log, so I added `set +x`.
 
-![Key in memory](images/11-key-in-memory-set-x.png)
+![Key in memory](screenshots/11-key-in-memory-set-x.png)
 
 **Sign it.** `cosign sign --yes --key env://COSIGN_KEY "$IMAGE_DIGEST"`. Cosign reads the password from `COSIGN_PASSWORD`, which Jenkins fills from the credential.
 
-![Sign](images/12-cosign-sign.png)
+![Sign](screenshots/12-cosign-sign.png)
 
 **Verify it like any user would.** The next stage verifies with `cosign.pub` from the repo, not with anything secret. If anyone can verify it, so can the pipeline.
 
-![Verify stage](images/13-cosign-verify-stage.png)
+![Verify stage](screenshots/13-cosign-verify-stage.png)
 
 Both stages have `when { branch 'main' }`: only what main pushes gets signed. Check the count:
 
@@ -204,7 +207,7 @@ grep -c "stage('" Jenkinsfile
 
 Seventeen.
 
-![Seventeen stages](images/14-seventeen-stages.png)
+![Seventeen stages](screenshots/14-seventeen-stages.png)
 
 ---
 
@@ -216,7 +219,7 @@ git commit -m "ci: sign the pushed image with Cosign and verify it"
 git push -u origin feat/cosign
 ```
 
-![Push](images/15-push.png)
+![Push](screenshots/15-push.png)
 
 ---
 
@@ -224,8 +227,8 @@ git push -u origin feat/cosign
 
 The branch build runs all fifteen checks, and it's green. Docker Hub Push and both Cosign stages are skipped, because this isn't main.
 
-![Branch green](images/16-branch-green.png)
-![Skipped on the branch](images/17-cosign-skipped-on-branch.png)
+![Branch green](screenshots/16-branch-green.png)
+![Skipped on the branch](screenshots/17-cosign-skipped-on-branch.png)
 
 ---
 
@@ -233,9 +236,9 @@ The branch build runs all fifteen checks, and it's green. Docker Hub Push and bo
 
 **Compare & pull request**, create it, and the pull request's own build runs the full pipeline. When the checks are green: **Squash and merge**, then delete the branch.
 
-![Compare and PR](images/18-compare-pr.png)
-![Checks green](images/19-checks-green.png)
-![Merged](images/20-merged-branch-deleted.png)
+![Compare and PR](screenshots/18-compare-pr.png)
+![Checks green](screenshots/19-checks-green.png)
+![Merged](screenshots/20-merged-branch-deleted.png)
 
 ---
 
@@ -243,13 +246,13 @@ The branch build runs all fifteen checks, and it's green. Docker Hub Push and bo
 
 Main build #17, seventeen stages, all green. It made release 1.0.17.
 
-![Main seventeen green](images/21-main-seventeen-green.png)
-![Both Cosign stages](images/22-main-cosign-stages-green.png)
+![Main seventeen green](screenshots/21-main-seventeen-green.png)
+![Both Cosign stages](screenshots/22-main-cosign-stages-green.png)
 
 The Cosign Image Signing log: it signs `sarvar04/devsecops-course-site@sha256:e93a7a1a…` and pushes the signature to Docker Hub. The long notice above that line is Sigstore's: with Cosign 3, the signature is also recorded in the public Rekor transparency log.
 
-![Sign log](images/23-cosign-sign-log.png)
-![Pushing signature](images/24-pushing-signature.png)
+![Sign log](screenshots/23-cosign-sign-log.png)
+![Pushing signature](screenshots/24-pushing-signature.png)
 
 The Cosign Signature Verify log:
 
@@ -260,7 +263,7 @@ The following checks were performed on each of these signatures:
   - The signatures were verified against the specified public key
 ```
 
-![Verify log](images/25-verify-log.png)
+![Verify log](screenshots/25-verify-log.png)
 
 ---
 
@@ -274,11 +277,11 @@ cd ~ && cosign verify --key cosign.pub sarvar04/devsecops-course-site:1.0.17 > /
 
 The same three checks pass. Anyone with `cosign.pub` from our repo can run this command.
 
-![Terminal verify](images/26-terminal-verify-ok.png)
+![Terminal verify](screenshots/26-terminal-verify-ok.png)
 
 On Docker Hub, 1.0.17 is there. Cosign stored the signature next to it in the same repository.
 
-![Docker Hub 1.0.17](images/27-docker-hub-1-0-17.png)
+![Docker Hub 1.0.17](screenshots/27-docker-hub-1-0-17.png)
 
 ---
 
@@ -286,11 +289,11 @@ On Docker Hub, 1.0.17 is there. Cosign stored the signature next to it in the sa
 
 EC2 console, filter **Instance state = running**, select both servers, **Instance state**, **Stop instance**.
 
-![Stopping](images/28-servers-stopping.png)
+![Stopping](screenshots/28-servers-stopping.png)
 
 ---
 
-## 🛠️ Troubleshooting (all of these happened while building this part)
+## 🛠️ Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|

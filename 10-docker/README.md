@@ -8,6 +8,9 @@
 | 💰 Cost | Jenkins on a t3.medium ($0.0448 per hour) and the tools server on a t3.large ($0.0896 per hour), in ap-south-1, only while they run. Growing the Jenkins disk from 8 to 30 GiB adds about $2.01 a month (22 GB of gp3 at $0.0912 per GB-month). Docker and Hadolint are free. Stop both servers when you finish |
 | 🎯 Result | thirteen stages: `SCM Checkout, Gitleaks Secret Scan, Semgrep SAST Scan, Hadolint Dockerfile Lint, Set Version, OWASP Dependency Check, Unit Tests & Coverage, SonarQube SAST Analysis, SonarQube Quality Gate, Maven Build, Nexus Publish, Docker Image Build, Container Smoke Test`. Every build makes an image `devsecops-course-site:<version>` with the same version as the jar in Nexus |
 | 🧰 Needs | the state from [part 9](../09-nexus/README.md): Nexus Publish on main, both servers with their Elastic IPs |
+| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
+| 🌐 Course page | [devsecops.sarvarnadaf.com/parts/docker-and-hadolint](https://devsecops.sarvarnadaf.com/parts/docker-and-hadolint/) |
 
 **Measured in the recorded run (31 Dec 2026):** Docker 25.0.14 from the Amazon Linux 2023 repository, Hadolint 2.20.0, base image Eclipse Temurin `21.0.13.1_2-jre-noble`. Jenkins disk before: 8.0 GB, 3.8 GB free (53% used). After growing online: 30 GB, 26 GB free (15% used), no reboot. Memory: 3.7 GiB total, 867 MiB used, so no change needed. Branch build #1: all thirteen stages green; Hadolint 2.3 s, Docker Image Build 11.1 s, Container Smoke Test 8.9 s. The smoke test: ready after 6 s, home page HTTP 200, runs as user id 10001, 179.7 MiB of memory. Image size: 314 MB. Build #2 with `latest` and `USER root`: red at Hadolint after 2.3 s, six findings, every later stage skipped. Build #3 after `git revert`: green, Docker Image Build 2.7 s because 6 layers came from the cache. Pull request #9 squash merged, main build #12 built and tested image **1.0.12**, and we opened the course site from that image on port 8090.
 
@@ -19,9 +22,9 @@ Every screenshot in this lesson is a frame from the real recorded run, nothing s
 
 | | |
 |---|---|
-| ![Thirteen stages](images/23-branch-build-green.png)<br><sub>Branch build: thirteen stages green</sub> | ![Smoke test](images/25-smoke-test-log.png)<br><sub>Smoke test: ready after 6 s, HTTP 200, user 10001</sub> |
-| ![Red at Hadolint](images/29-red-at-hadolint.png)<br><sub>`latest` + `USER root`: red at Hadolint, the rest skipped</sub> | ![Findings](images/30-hadolint-findings-console.png)<br><sub>Hadolint's findings with their rules</sub> |
-| ![Layer cache](images/34-layer-cache.png)<br><sub>After the revert: CACHED layers, image built in 2.7 s</sub> | ![Site from the image](images/41-site-from-the-image.png)<br><sub>Our course site, running from image 1.0.12</sub> |
+| ![Thirteen stages](screenshots/23-branch-build-green.png)<br><sub>Branch build: thirteen stages green</sub> | ![Smoke test](screenshots/25-smoke-test-log.png)<br><sub>Smoke test: ready after 6 s, HTTP 200, user 10001</sub> |
+| ![Red at Hadolint](screenshots/29-red-at-hadolint.png)<br><sub>`latest` + `USER root`: red at Hadolint, the rest skipped</sub> | ![Findings](screenshots/30-hadolint-findings-console.png)<br><sub>Hadolint's findings with their rules</sub> |
+| ![Layer cache](screenshots/34-layer-cache.png)<br><sub>After the revert: CACHED layers, image built in 2.7 s</sub> | ![Site from the image](screenshots/41-site-from-the-image.png)<br><sub>Our course site, running from image 1.0.12</sub> |
 
 ---
 
@@ -35,7 +38,7 @@ Every screenshot in this lesson is a frame from the real recorded run, nothing s
 | [`code/docker-stages.groovy`](code/docker-stages.groovy) | Docker Image Build and Container Smoke Test, pasted after Nexus Publish |
 | [`code/Dockerfile.teammate`](code/Dockerfile.teammate) | the teammate's broken version (do not use it), so you can run Hadolint on it yourself |
 | [`code/Jenkinsfile`](code/Jenkinsfile) | the full Jenkinsfile after this part, thirteen stages |
-| [`images/`](images/) | 42 screenshots from the recorded run, one per step |
+| [`screenshots/`](screenshots/) | 42 screenshots from the recorded run, one per step |
 
 🎬 Watch the video, then follow the steps below. Every command is here, in the same order as on screen.
 
@@ -62,7 +65,7 @@ Every screenshot in this lesson is a frame from the real recorded run, nothing s
 
 Main, ten stages, all green, and the jar in Nexus:
 
-![Where we left off](images/01-where-we-left-off.png)
+![Where we left off](screenshots/01-where-we-left-off.png)
 
 Docker builds run on the Jenkins server, so we check that server before we add a tool. Same rule as last part: measure first.
 
@@ -73,9 +76,9 @@ df -h /
 free -h
 ```
 
-![Disk 8 GB](images/02-jenkins-disk-8g.png)
+![Disk 8 GB](screenshots/02-jenkins-disk-8g.png)
 
-![Memory](images/03-memory-fine.png)
+![Memory](screenshots/03-memory-fine.png)
 
 | Check | Result | Verdict |
 |---|---|---|
@@ -91,7 +94,7 @@ The Jenkins documentation recommends 50 GB or more of disk for a small team. For
 1. EC2 console, the Jenkins server, **Storage** tab, click the volume.
 2. **Actions**, **Modify volume**, Size **30**, **Modify**, **Modify** again to confirm.
 
-![Modify volume](images/04-modify-volume-30.png)
+![Modify volume](screenshots/04-modify-volume-30.png)
 
 The volume grows while Jenkins keeps running. AWS gave us the space; now Linux has to use it:
 
@@ -102,9 +105,9 @@ sudo xfs_growfs -d /               # grow the XFS file system (Amazon Linux 2023
 df -h /                            # 30G, 26G free
 ```
 
-![lsblk](images/05-lsblk-disk-vs-partition.png)
+![lsblk](screenshots/05-lsblk-disk-vs-partition.png)
 
-![30 GB](images/06-df-30g.png)
+![30 GB](screenshots/06-df-30g.png)
 
 > 💡 You can modify one EBS volume once every 6 hours. Plan the size before you click.
 
@@ -118,7 +121,7 @@ sudo systemctl enable --now docker     # start now and on every boot
 docker --version                       # Docker version 25.0.14
 ```
 
-![Docker installed](images/07-docker-installed.png)
+![Docker installed](screenshots/07-docker-installed.png)
 
 Jenkins runs as the user `jenkins`. To use Docker it must be in the `docker` group:
 
@@ -128,9 +131,9 @@ sudo systemctl restart jenkins         # Jenkins only sees a new group after a r
 sudo -u jenkins docker ps              # CONTAINER ID ... : jenkins can use Docker
 ```
 
-![docker group](images/08-jenkins-docker-group.png)
+![docker group](screenshots/08-jenkins-docker-group.png)
 
-![jenkins can use Docker](images/09-jenkins-can-use-docker.png)
+![jenkins can use Docker](screenshots/09-jenkins-can-use-docker.png)
 
 > ⚠️ **Honest warning.** The `docker` group is as powerful as root on this machine: anyone who can run `docker` can mount the whole disk into a container. That is fine for our course server. In big companies image builds usually run on short-lived build agents, or with rootless builders like BuildKit rootless, Kaniko or Buildah.
 
@@ -150,7 +153,7 @@ git switch -c feat/docker
 
 `git branch -d feat/nexus` printed a warning: *deleting branch that has been merged to 'refs/remotes/origin/feat/nexus', but not yet merged to HEAD*. We squash merged it, so main got one new commit instead of ours. The remote branch still has the commits, so git deletes it anyway.
 
-![Pull and branch](images/10-pull-new-branch.png)
+![Pull and branch](screenshots/10-pull-new-branch.png)
 
 ---
 
@@ -174,15 +177,15 @@ The full file is [`code/Dockerfile`](code/Dockerfile). What each part does:
 | `HEALTHCHECK ... /actuator/health/readiness` | every 30 seconds Docker asks the app if it is ready |
 | `ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]` | Java sizes its memory from the container limit, not from the whole server |
 
-![Multi-stage](images/11-dockerfile-multi-stage.png)
+![Multi-stage](screenshots/11-dockerfile-multi-stage.png)
 
-![Pinned digest](images/12-dockerfile-pinned-digest.png)
+![Pinned digest](screenshots/12-dockerfile-pinned-digest.png)
 
-![User 10001](images/13-dockerfile-user-10001.png)
+![User 10001](screenshots/13-dockerfile-user-10001.png)
 
-![Layers](images/14-dockerfile-layers.png)
+![Layers](screenshots/14-dockerfile-layers.png)
 
-![Health check](images/15-dockerfile-healthcheck.png)
+![Health check](screenshots/15-dockerfile-healthcheck.png)
 
 How to find the digest of a tag yourself:
 
@@ -204,7 +207,7 @@ nano app/.dockerignore
 
 Ignore everything, except the tested jar. Docker never sees the source, build leftovers or a secret by accident, and the build context is tiny.
 
-![dockerignore](images/16-dockerignore.png)
+![dockerignore](screenshots/16-dockerignore.png)
 
 ---
 
@@ -220,9 +223,9 @@ nano Jenkinsfile
 - `--failure-threshold warning`: any warning or error fails the stage
 - `hadolint.json` goes to the **Warnings Next Generation** plugin (`recordIssues` with the `hadoLint` parser), which lists every finding with its rule and keeps a trend
 
-![Hadolint stage](images/17-hadolint-stage-pinned.png)
+![Hadolint stage](screenshots/17-hadolint-stage-pinned.png)
 
-![Any warning fails](images/18-hadolint-any-warning-fails.png)
+![Any warning fails](screenshots/18-hadolint-any-warning-fails.png)
 
 **Docker Image Build** and **Container Smoke Test** go after Nexus Publish. Code: [`code/docker-stages.groovy`](code/docker-stages.groovy).
 
@@ -231,9 +234,9 @@ nano Jenkinsfile
 - the smoke test starts the image like production should: `--read-only`, `--tmpfs /tmp`, `--cap-drop ALL`, `--security-opt no-new-privileges`
 - three checks: ready within 60 seconds, the home page answers, the user id is not 0. A `trap` removes the container even when a check fails
 
-![Docker Image Build](images/19-docker-image-build-stage.png)
+![Docker Image Build](screenshots/19-docker-image-build-stage.png)
 
-![Smoke test](images/20-smoke-test-restrictions.png)
+![Smoke test](screenshots/20-smoke-test-restrictions.png)
 
 Check the order:
 
@@ -241,7 +244,7 @@ Check the order:
 grep -n "stage('" Jenkinsfile
 ```
 
-![Thirteen stages](images/21-thirteen-stages.png)
+![Thirteen stages](screenshots/21-thirteen-stages.png)
 
 ---
 
@@ -254,13 +257,13 @@ git commit -m "ci: Docker image (multi-stage, non-root), Hadolint lint and a con
 git push -u origin feat/docker
 ```
 
-![Push](images/22-push.png)
+![Push](screenshots/22-push.png)
 
 The push starts the branch build. All thirteen stages green:
 
-![Branch build green](images/23-branch-build-green.png)
+![Branch build green](screenshots/23-branch-build-green.png)
 
-![Hadolint no findings](images/24-hadolint-no-findings.png)
+![Hadolint no findings](screenshots/24-hadolint-no-findings.png)
 
 The smoke test log:
 
@@ -271,7 +274,7 @@ Runs as user id: 10001
 Memory: 179.7MiB / 3.746GiB
 ```
 
-![Smoke test log](images/25-smoke-test-log.png)
+![Smoke test log](screenshots/25-smoke-test-log.png)
 
 On the server:
 
@@ -280,9 +283,9 @@ sudo docker image ls devsecops-course-site
 sudo docker inspect --format '{{.Config.User}}' devsecops-course-site:1.0.1-SNAPSHOT   # 10001:10001
 ```
 
-![Image](images/26-image-on-server.png)
+![Image](screenshots/26-image-on-server.png)
 
-![User](images/27-image-user-10001.png)
+![User](screenshots/27-image-user-10001.png)
 
 ---
 
@@ -306,11 +309,11 @@ git commit -am "debug: add jq to the image"
 git push
 ```
 
-![Teammate change](images/28-teammate-latest-root.png)
+![Teammate change](screenshots/28-teammate-latest-root.png)
 
 Build #2 is red at Hadolint, after 2.3 seconds. Every stage after it is skipped: no Maven, no SonarQube, no image.
 
-![Red at Hadolint](images/29-red-at-hadolint.png)
+![Red at Hadolint](screenshots/29-red-at-hadolint.png)
 
 | Rule | Level | Finding |
 |---|---|---|
@@ -321,9 +324,9 @@ Build #2 is red at Hadolint, after 2.3 seconds. Every stage after it is skipped:
 | DL3015 | info | Avoid additional packages by specifying `--no-install-recommends` |
 | DL3009 | info | Delete the apt lists (`/var/lib/apt/lists`) after installing something |
 
-![Findings](images/30-hadolint-findings-console.png)
+![Findings](screenshots/30-hadolint-findings-console.png)
 
-![Warnings plugin](images/31-hadolint-findings-by-rule.png)
+![Warnings plugin](screenshots/31-hadolint-findings-by-rule.png)
 
 **The teammate had a fair point**: they needed a debug tool. The answer is not root in production. Use `docker exec` with a separate debug image, or run the tool on your laptop against the health URL.
 
@@ -338,13 +341,13 @@ git push
 
 `git revert` makes a new commit that reverses theirs. The history stays honest: anyone can see what happened and why.
 
-![Revert](images/32-git-revert.png)
+![Revert](screenshots/32-git-revert.png)
 
 Build #3 is green again. And the Docker Image Build took 2.7 seconds instead of 11: six steps say `CACHED`, Docker reused every layer that did not change.
 
-![Green again](images/33-green-again.png)
+![Green again](screenshots/33-green-again.png)
 
-![Layer cache](images/34-layer-cache.png)
+![Layer cache](screenshots/34-layer-cache.png)
 
 ---
 
@@ -352,15 +355,15 @@ Build #3 is green again. And the Docker Image Build took 2.7 seconds instead of 
 
 **Compare & pull request**, fill in the template (what changed, why, how it was tested), **Create pull request**. All checks pass, **Squash and merge**, **Delete branch**.
 
-![Compare](images/35-compare-pr.png)
+![Compare](screenshots/35-compare-pr.png)
 
-![Checks green](images/36-checks-green.png)
+![Checks green](screenshots/36-checks-green.png)
 
-![Merged](images/37-merged.png)
+![Merged](screenshots/37-merged.png)
 
 Main builds with all thirteen stages. On main the version is a release, so build #12 makes image `devsecops-course-site:1.0.12`.
 
-![Main](images/38-main-release-image.png)
+![Main](screenshots/38-main-release-image.png)
 
 ---
 
@@ -368,18 +371,18 @@ Main builds with all thirteen stages. On main the version is a release, so build
 
 The container listens on port 8090 on the server. In the EC2 console: Jenkins server, **Security**, its security group, **Edit inbound rules**, **Add rule**: Custom TCP, port **8090**, source **Anywhere-IPv4** (our course keeps the network simple; in a company you would allow only your office or a load balancer).
 
-![Port 8090](images/39-inbound-8090.png)
+![Port 8090](screenshots/39-inbound-8090.png)
 
 ```bash
 sudo docker run -d --name course-site -p 8090:8080 -e SITE_VERSION=1.0.12 devsecops-course-site:1.0.12
 sudo docker ps            # Up 42 seconds (healthy)
 ```
 
-![Healthy](images/40-container-healthy.png)
+![Healthy](screenshots/40-container-healthy.png)
 
 Open `http://<jenkins-elastic-ip>:8090` in the browser: our course site, served from the image the pipeline built and tested. The build info on the page reads `local · v1.0.12`.
 
-![Site](images/41-site-from-the-image.png)
+![Site](screenshots/41-site-from-the-image.png)
 
 Remove it again. This was only to see it working; later in the course it runs on Kubernetes.
 
@@ -393,11 +396,11 @@ sudo docker rm -f course-site
 
 EC2 console, select both servers, **Instance state**, **Stop instance**. The Elastic IPs stay, so next time everything has the same address.
 
-![Stopping](images/42-servers-stopping.png)
+![Stopping](screenshots/42-servers-stopping.png)
 
 ---
 
-## 🛠️ Troubleshooting (all of these happened while building this part)
+## 🛠️ Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|

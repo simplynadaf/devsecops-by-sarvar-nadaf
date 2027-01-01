@@ -8,10 +8,25 @@
 | 💰 Cost | the Jenkins server from part 2, t3.medium: $0.0448 per hour |
 | 🎯 Result | every build runs `Checkout`, then `Secret scan`; a leaked key stops the build before anything else runs |
 | 🧰 Needs | the state from [part 2](../02-git-webhooks/README.md): the `devsecops` Multibranch Pipeline, the webhook, the deploy key and the clone on the server |
+| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
+| 🌐 Course page | [devsecops.sarvarnadaf.com/parts/gitleaks-secret-scanning](https://devsecops.sarvarnadaf.com/parts/gitleaks-secret-scanning/) |
 
 **Measured in the recorded run:** Gitleaks 8.30.1, pinned by version and SHA-256. Clean history: `checksum OK`, `no leaks found`. With the fake key: `leaks found: 2` (rules `aws-access-token` and `generic-api-key`), the build failed at Secret scan. The pre-commit hook blocked the same key: `leaks found: 2`, no commit made. The pushed branch showed up in Jenkins 18 seconds after `git push`.
 
 > 🔑 The AWS key in this lesson is fake: random characters that look like a key and work nowhere. Never test with a real one.
+
+---
+
+## 📸 Proof from the recording
+
+Every screenshot in this lesson is a frame from the real recorded run, nothing staged.
+
+| | |
+|---|---|
+| ![Clean history: checksum OK, no leaks found](screenshots/06-no-leaks-found.png)<br><sub>Clean history: checksum OK, no leaks found</sub> | ![A fake AWS key: the build stops at Secret scan](screenshots/09-stopped-at-the-gate.png)<br><sub>A fake AWS key: the build stops at Secret scan</sub> |
+| ![Rule, file, line and commit, the secret itself REDACTED](screenshots/10-finding-redacted.png)<br><sub>Rule, file, line and commit, the secret itself REDACTED</sub> | ![Still on GitHub after the force push: rotate the key](screenshots/13-still-on-github.png)<br><sub>Still on GitHub after the force push: rotate the key</sub> |
+| ![The pre-commit hook blocks the key before the commit exists](screenshots/16-blocked-before-commit.png)<br><sub>The pre-commit hook blocks the key before the commit exists</sub> | ![main after PR #2: Checkout, then Secret scan](screenshots/20-checkout-then-secret-scan.png)<br><sub>main after PR #2: Checkout, then Secret scan</sub> |
 
 ---
 
@@ -22,9 +37,22 @@
 | [`code/secret-scan-stage.groovy`](code/secret-scan-stage.groovy) | the Secret scan stage to paste after Checkout |
 | [`code/pre-commit`](code/pre-commit) | the Gitleaks pre-commit hook |
 | [`code/Jenkinsfile`](code/Jenkinsfile) | the full Jenkinsfile after this part |
-| [`images/`](images/) | screenshots from the recorded run, one per step |
+| [`screenshots/`](screenshots/) | screenshots from the recorded run, one per step |
 
 🎬 Watch the video, then follow the steps below. Every command is here, in the same order as on screen.
+
+---
+
+## 🧠 The words you need first
+
+| Word | What it means |
+|---|---|
+| **Secret** | anything that proves who you are: passwords, API keys, tokens, private keys |
+| **Secret scanning** | searching code and its whole git history for secrets before anyone else finds them |
+| **Gitleaks** | an open source secret scanner with hundreds of rules for real key formats, like AWS access keys |
+| **Redact** | hide the secret in the report. We see where it is, never the value |
+| **Pre-commit hook** | a script git runs before every commit. If it fails, the commit is never made |
+| **Rotate** | delete the leaked key and create a new one. Once a key was pushed, assume it is burned |
 
 ---
 
@@ -32,7 +60,7 @@
 
 Start the server (it keeps its Elastic IP), log in to Jenkins at `http://<elastic-ip>:8080`. On **devsecops, main**, Stage View shows one stage: **Checkout**.
 
-![Where we left off: one Checkout stage](images/01-where-we-left-off.png)
+![Where we left off: one Checkout stage](screenshots/01-where-we-left-off.png)
 
 ## 2. Pull main and start a branch
 
@@ -48,7 +76,7 @@ git switch -c feat/gitleaks-secret-scan
 
 `git branch -d` prints `warning: deleting branch ... that has been merged to 'refs/remotes/origin/...', but not yet merged to HEAD`. That is expected after a **squash merge**: main got one new commit, not this branch's commits. GitHub already deleted the remote branch, so it is safe.
 
-![Squash merged branch warning](images/02-squash-merged-branch.png)
+![Squash merged branch warning](screenshots/02-squash-merged-branch.png)
 
 ## 3. Add the Secret scan stage
 
@@ -99,7 +127,7 @@ git --no-pager diff                 # one new stage, nothing else touched
 
 | | |
 |---|---|
-| ![Pinned and verified](images/03-pinned-and-verified.png) | ![Full history, redacted](images/04-full-history-redacted.png) |
+| ![Pinned and verified](screenshots/03-pinned-and-verified.png) | ![Full history, redacted](screenshots/04-full-history-redacted.png) |
 | <sub>Version and checksum pinned.</sub> | <sub>Whole history, secrets redacted in the log.</sub> |
 
 ## 4. Push: the branch builds, no leaks
@@ -113,10 +141,10 @@ The webhook starts the branch build. Console Output: `.tools/gitleaks_8.30.1_lin
 
 | | |
 |---|---|
-| ![Push the branch](images/05-push-branch.png) | ![No leaks found](images/06-no-leaks-found.png) |
+| ![Push the branch](screenshots/05-push-branch.png) | ![No leaks found](screenshots/06-no-leaks-found.png) |
 | <sub>Push, and watch Jenkins.</sub> | <sub>Checksum OK, no leaks found.</sub> |
 
-![The new Secret scan stage](images/07-secret-scan-stage.png)
+![The new Secret scan stage](screenshots/07-secret-scan-stage.png)
 
 ## 5. Break it on purpose: a fake AWS key
 
@@ -144,7 +172,7 @@ Make up the values. Gitleaks only needs something that looks like a key. (Keys e
 
 | | |
 |---|---|
-| ![A fake key in a config file](images/08-fake-key.png) | ![Stopped at the gate](images/09-stopped-at-the-gate.png) |
+| ![A fake key in a config file](screenshots/08-fake-key.png) | ![Stopped at the gate](screenshots/09-stopped-at-the-gate.png) |
 | <sub>Fake, works nowhere.</sub> | <sub>Secret scan failed, the build stopped.</sub> |
 
 ## 6. Read the finding
@@ -167,7 +195,7 @@ The rule, the file, the line and the commit, and the secret itself says `REDACTE
 
 | | |
 |---|---|
-| ![The finding, redacted](images/10-finding-redacted.png) | ![The key in the repo](images/11-key-in-the-repo.png) |
+| ![The finding, redacted](screenshots/10-finding-redacted.png) | ![The key in the repo](screenshots/11-key-in-the-repo.png) |
 | <sub>Rule, file, line, commit. Secret: REDACTED.</sub> | <sub>Gitleaks links straight to the commit.</sub> |
 
 ## 7. Fix it the right way
@@ -179,7 +207,7 @@ git push --force-with-lease          # "(forced update)"
 
 Force pushing is fine on **your own branch**, never on main. `--force-with-lease` only pushes if nobody else pushed in the meantime, so you cannot wipe out a teammate's work. The next build is green again.
 
-![Forced update on our own branch](images/12-force-with-lease.png)
+![Forced update on our own branch](screenshots/12-force-with-lease.png)
 
 ### The key is still burned
 
@@ -187,7 +215,7 @@ Open the commit link again: GitHub says **This commit does not belong to any bra
 
 **Golden rule: once a key is pushed, it is burned. Rotate it.** On AWS: deactivate the key in IAM, create a new one, and check CloudTrail for anything the old key did. Better still, do not use access keys at all: use IAM roles.
 
-![Still on GitHub](images/13-still-on-github.png)
+![Still on GitHub](screenshots/13-still-on-github.png)
 
 ## 8. Stop it even earlier: a pre-commit hook
 
@@ -230,10 +258,10 @@ git log --oneline -2                 # just the one real change on the branch
 
 | | |
 |---|---|
-| ![Install Gitleaks locally](images/14-install-gitleaks-locally.png) | ![The pre-commit hook](images/15-pre-commit-hook.png) |
+| ![Install Gitleaks locally](screenshots/14-install-gitleaks-locally.png) | ![The pre-commit hook](screenshots/15-pre-commit-hook.png) |
 | <sub>Same pinned version, same checksum.</sub> | <sub>Scans only what you are about to commit.</sub> |
 
-![Blocked before the commit](images/16-blocked-before-commit.png)
+![Blocked before the commit](screenshots/16-blocked-before-commit.png)
 
 A hook in `.git/hooks` is local to one clone and is not pushed. In a team, share it with a tool such as the `pre-commit` framework, and keep the Jenkins stage as the gate nobody can skip.
 
@@ -246,16 +274,16 @@ A hook in `.git/hooks` is local to one clone and is not pushed. In a team, share
 
 | | |
 |---|---|
-| ![Compare & pull request](images/17-compare-pull-request.png) | ![All checks passed](images/18-checks-passed.png) |
+| ![Compare & pull request](screenshots/17-compare-pull-request.png) | ![All checks passed](screenshots/18-checks-passed.png) |
 | <sub>GitHub offers the button for the pushed branch.</sub> | <sub>Actions + Jenkins (branch and PR).</sub> |
-| ![Branch deleted](images/19-branch-deleted.png) | ![Checkout, then Secret scan on main](images/20-checkout-then-secret-scan.png) |
+| ![Branch deleted](screenshots/19-branch-deleted.png) | ![Checkout, then Secret scan on main](screenshots/20-checkout-then-secret-scan.png) |
 | <sub>One clean commit on main.</sub> | <sub>The gate is live on main.</sub> |
 
 Stop the server when you are done: **Instance state, Stop instance**.
 
 ---
 
-## Common errors
+## 🛠️ Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -267,6 +295,8 @@ Stop the server when you are done: **Instance state, Stop instance**.
 | `! [rejected] ... (stale info)` on `--force-with-lease` | Someone pushed to the branch in the meantime | `git fetch`, look at their change, then decide |
 | The hook does nothing | Not executable, or `gitleaks` not on PATH | `chmod +x .git/hooks/pre-commit`, `which gitleaks` |
 
-## Next
+## ➡️ Next
 
 [Part 4: Maven build and versioning](../04-maven/README.md). Every build gets a version, and Jenkins keeps the jar.
+
+All code is in this repo, and every step is in the Dev.to article. Links are in the video description. Questions? Comment on the video.

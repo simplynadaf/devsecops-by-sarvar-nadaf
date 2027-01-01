@@ -8,6 +8,9 @@
 | 💰 Cost | Jenkins on a t3.medium ($0.0448 per hour) plus the tools server, a t3.large from this part on ($0.0896 per hour), in ap-south-1, only while they run. Growing the tools disk from 30 to 50 GiB adds about $1.82 a month (gp3, $0.0912 per GB-month). Nexus Community Edition is free. Stop both servers when you finish |
 | 🎯 Result | ten stages: `SCM Checkout, Gitleaks Secret Scan, Semgrep SAST Scan, Set Version, OWASP Dependency Check, Unit Tests & Coverage, SonarQube SAST Analysis, SonarQube Quality Gate, Maven Build, Nexus Publish`. Branches publish a timestamped snapshot, main publishes a release `1.0.<build>` that can never be overwritten |
 | 🧰 Needs | the state from [part 8](../08-dependency-check/README.md): OWASP Dependency-Check on main, both servers with their Elastic IPs |
+| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
+| 🌐 Course page | [devsecops.sarvarnadaf.com/parts/nexus-artifacts](https://devsecops.sarvarnadaf.com/parts/nexus-artifacts/) |
 
 **Measured in the recorded run (31 Dec 2026):** Nexus Repository CE 3.99.3, Jenkins 2.580.3 LTS, SonarQube 26.12. On the t3.medium tools server (3.7 GiB) SonarQube used 2.02 GiB; Nexus with its default settings was killed by the Linux kernel ("Out of memory: Killed process java") within seconds. In my two test runs the same command froze the whole server instead. After the change to t3.large (7.6 GiB): Nexus 1.90 GiB, SonarQube 1.97 GiB, 3.7 GiB still available. The tools disk grew from 30 to 50 GiB online, with no reboot. The Jenkins disk had 1.4 GB free (84%) before we cleaned old workspaces, 3.7 GB (55%) after. Branch build #1: all ten stages green, Nexus Publish 10.0 s, snapshot `1.0.1-20261231.051135-1`. Pull request #8 squash merged, main build #9 published release **1.0.9**. SHA-1 of the jar in Jenkins and in Nexus: both `24a138de3da0d853053eba5ea25d7aae48a198f8`. Uploading 1.0.9 again by hand: refused.
 
@@ -19,9 +22,9 @@ Every screenshot in this lesson is a frame from the real recorded run, nothing s
 
 | | |
 |---|---|
-| ![Killed](images/14-kernel-oom-kill.png)<br><sub>4 GiB server: the kernel kills Nexus, out of memory</sub> | ![Both fit](images/19-both-fit.png)<br><sub>t3.large: Nexus and SonarQube both fit</sub> |
-| ![Ten stages](images/45-main-ten-stages.png)<br><sub>main build #9: ten stages green</sub> | ![Release](images/46-release-1-0-9.png)<br><sub>Release 1.0.9 in maven-releases</sub> |
-| ![Same SHA-1](images/48-sha1-identical.png)<br><sub>The same SHA-1 in Jenkins and Nexus</sub> | ![Refused](images/49-redeploy-refused.png)<br><sub>Re-uploading a release: refused</sub> |
+| ![Killed](screenshots/14-kernel-oom-kill.png)<br><sub>4 GiB server: the kernel kills Nexus, out of memory</sub> | ![Both fit](screenshots/19-both-fit.png)<br><sub>t3.large: Nexus and SonarQube both fit</sub> |
+| ![Ten stages](screenshots/45-main-ten-stages.png)<br><sub>main build #9: ten stages green</sub> | ![Release](screenshots/46-release-1-0-9.png)<br><sub>Release 1.0.9 in maven-releases</sub> |
+| ![Same SHA-1](screenshots/48-sha1-identical.png)<br><sub>The same SHA-1 in Jenkins and Nexus</sub> | ![Refused](screenshots/49-redeploy-refused.png)<br><sub>Re-uploading a release: refused</sub> |
 
 ---
 
@@ -33,7 +36,7 @@ Every screenshot in this lesson is a frame from the real recorded run, nothing s
 | [`code/pom-additions.xml`](code/pom-additions.xml) | what we add to `app/pom.xml`: two properties, `distributionManagement`, the flatten plugin |
 | [`code/maven-settings.xml`](code/maven-settings.xml) | `ci/maven-settings.xml`: the Nexus login, read from environment variables |
 | [`code/Jenkinsfile`](code/Jenkinsfile) | the full Jenkinsfile after this part, ten stages |
-| [`images/`](images/) | 50 screenshots from the recorded run, one per step |
+| [`screenshots/`](screenshots/) | 50 screenshots from the recorded run, one per step |
 
 🎬 Watch the video, then follow the steps below. Every command is here, in the same order as on screen.
 
@@ -53,7 +56,7 @@ Every screenshot in this lesson is a frame from the real recorded run, nothing s
 
 **Why not keep the jar in Jenkins?** Our Jenkinsfile keeps 20 builds (`buildDiscarder(logRotator(numToKeepStr: '20'))`). Build 21 deletes build 1 and its jar. Jenkins is a build server, not a storage system. An artifact repository keeps every tested version, with a version number other teams and later deployments can rely on.
 
-![Keep 20 builds](images/03-keep-20-builds.png)
+![Keep 20 builds](screenshots/03-keep-20-builds.png)
 
 ---
 
@@ -61,7 +64,7 @@ Every screenshot in this lesson is a frame from the real recorded run, nothing s
 
 Start both servers and log in to Jenkins. main from part 8, nine stages, is where we left off.
 
-![Where we left off](images/01-where-we-left-off.png)
+![Where we left off](screenshots/01-where-we-left-off.png)
 
 Nexus goes on the SonarQube server: many teams run tools like these on one shared tools server. Before adding anything to a server, look at what is free. EC2 console, select `sonarqube-server`, **Connect**, **EC2 Instance Connect**, **Connect**:
 
@@ -73,8 +76,8 @@ sudo docker stats --no-stream --format "table {{.Name}}\t{{.MemUsage}}"
 
 Measured: 30 GiB disk with 26 GB free, 3.7 GiB of memory, and SonarQube already using **2.02 GiB** of it.
 
-![Memory before](images/05-memory-before.png)
-![SonarQube memory](images/06-sonarqube-memory.png)
+![Memory before](screenshots/05-memory-before.png)
+![SonarQube memory](screenshots/06-sonarqube-memory.png)
 
 ---
 
@@ -85,7 +88,7 @@ Nexus stores every jar forever, so its disk only grows. Grow it before it hurts.
 1. EC2 console, instance `sonarqube-server`, tab **Storage**, click the volume ID.
 2. Select the volume, **Actions**, **Modify volume**, **Size (GiB)** `50`, **Modify**, confirm.
 
-![Modify volume](images/07-modify-volume-50.png)
+![Modify volume](screenshots/07-modify-volume-50.png)
 
 The volume shows `modifying`, then `optimizing`. The server keeps running. Now the gotcha: the **disk** is bigger, but the **partition** and the **filesystem** are not yet.
 
@@ -94,7 +97,7 @@ lsblk        # nvme0n1 50G, but nvme0n1p1 still 30G
 df -h /      # still 30G
 ```
 
-![lsblk](images/08-lsblk-disk-vs-partition.png)
+![lsblk](screenshots/08-lsblk-disk-vs-partition.png)
 
 Grow the partition, then the XFS filesystem (Amazon Linux 2023 uses XFS):
 
@@ -104,7 +107,7 @@ sudo xfs_growfs -d /             # data blocks changed from ... to ...
 df -h /                          # 50G
 ```
 
-![50G](images/10-df-50g.png)
+![50G](screenshots/10-df-50g.png)
 
 You can modify the same volume again only after 6 hours, so pick the size once.
 
@@ -114,7 +117,7 @@ You can modify the same volume again only after 6 hours, so pick the size once.
 
 EC2, **Security Groups**, `sonarqube-sg`, **Edit inbound rules**, **Add rule**: Custom TCP, port `8081`, source Anywhere-IPv4 (same as the rest of this course, to keep it simple), description `Nexus UI and API`, **Save rules**.
 
-![8081](images/11-inbound-8081.png)
+![8081](screenshots/11-inbound-8081.png)
 
 ---
 
@@ -134,8 +137,8 @@ sudo docker ps -a --format "table {{.Names}}\t{{.Status}}"   # nexus   Exited (1
 sudo dmesg -T | grep -i 'killed process'                      # Out of memory: Killed process ... (java)
 ```
 
-![Exited 137](images/13-exited-137.png)
-![OOM kill](images/14-kernel-oom-kill.png)
+![Exited 137](screenshots/13-exited-137.png)
+![OOM kill](screenshots/14-kernel-oom-kill.png)
 
 Exit code 137 means the process was killed (128 + signal 9). `dmesg` shows who did it: the Linux kernel's OOM killer, because the server has no swap. In my test runs the same command sometimes **froze the whole server** instead: the terminal stopped, SonarQube stopped loading, and the EC2 status checks still said 2/2 passed. Same cause, different symptom. Watch memory, not only status checks.
 
@@ -151,7 +154,7 @@ Same server, same disk, same Elastic IP:
 2. **Actions**, **Instance settings**, **Change instance type**, `t3.large` (2 vCPU, 8 GiB), **Change instance type**.
 3. **Instance state**, **Start instance**, connect again.
 
-![t3.large](images/15-t3-large.png)
+![t3.large](screenshots/15-t3-large.png)
 
 ```bash
 free -h        # 7.6Gi
@@ -172,7 +175,7 @@ sudo docker stats --no-stream --format "table {{.Name}}\t{{.MemUsage}}"
 
 Measured: Nexus 1.90 GiB, SonarQube 1.97 GiB, 3.7 GiB still available.
 
-![Both fit](images/19-both-fit.png)
+![Both fit](screenshots/19-both-fit.png)
 
 ---
 
@@ -190,8 +193,8 @@ This one-time password is deleted when you set your own. Open `http://<tools-ser
 4. **Required base telemetry**: new in 3.99, tick "I understand this requirement and its impact", **Next**. If telemetry cannot be sent for 30 days, the instance becomes read only.
 5. Public address: keep the default, **Finish**.
 
-![Anonymous off](images/21-wizard-anonymous-off.png)
-![Telemetry](images/22-wizard-telemetry.png)
+![Anonymous off](screenshots/21-wizard-anonymous-off.png)
+![Telemetry](screenshots/22-wizard-telemetry.png)
 
 I'm not hiding the demo passwords and IPs in this video because I delete everything right after recording, so they won't work. Create your own and use your own, and never share yours.
 
@@ -203,8 +206,8 @@ I'm not hiding the demo passwords and IPs in this video because I delete everyth
 
 Open `maven-releases`: **Version Policy: Release**, **Deployment Policy: Disable redeploy**. Once a version is in here, nobody can replace it. That's the whole point. Snapshots allow redeploy, because they are work in progress.
 
-![Repositories](images/23-repositories.png)
-![Disable redeploy](images/25-disable-redeploy.png)
+![Repositories](screenshots/23-repositories.png)
+![Disable redeploy](screenshots/25-disable-redeploy.png)
 
 ---
 
@@ -221,11 +224,11 @@ nx-repository-view-maven2-maven-snapshots-edit
 nx-repository-view-maven2-maven-snapshots-read
 ```
 
-![6 privileges](images/26-role-6-privileges.png)
+![6 privileges](screenshots/26-role-6-privileges.png)
 
 **Settings, Users, Create Local User**: ID `jenkins`, a password, and only the role `jenkins-deployer`. This user can publish and read jars in two repositories. It cannot delete anything or change any setting.
 
-![User jenkins](images/27-user-jenkins.png)
+![User jenkins](screenshots/27-user-jenkins.png)
 
 ---
 
@@ -233,11 +236,11 @@ nx-repository-view-maven2-maven-snapshots-read
 
 **Manage Jenkins, Credentials, System, Global credentials, Add Credentials**: Username with password, username `jenkins`, the password from step 8, ID `nexus-deployer`.
 
-![Credential](images/28-jenkins-credential.png)
+![Credential](screenshots/28-jenkins-credential.png)
 
 **Manage Jenkins, System, Global properties, Environment variables**: name `NEXUS_URL`, value `http://<tools-server-ip>:8081`, **Save**.
 
-![NEXUS_URL](images/29-nexus-url-property.png)
+![NEXUS_URL](screenshots/29-nexus-url-property.png)
 
 ---
 
@@ -259,7 +262,7 @@ df -h /                                                        # 8.0G, 1.4G free
 sudo du -sh /var/lib/jenkins/workspace/* | grep -v @tmp
 ```
 
-![Jenkins disk](images/30-jenkins-disk.png)
+![Jenkins disk](screenshots/30-jenkins-disk.png)
 
 Jenkins keeps a workspace folder for every branch and pull request it ever built (the newer ones about 500 MB each) and never deletes them, even after the branch is merged and gone. Jenkins warns under 2 GiB free and takes the built-in node offline under 1 GiB (Manage Jenkins, Nodes, Free Disk Space). This part adds two more workspaces, so clean the old ones first. Their branches are merged and deleted, nothing is lost, main stays:
 
@@ -269,7 +272,7 @@ sudo ls /var/lib/jenkins/workspace
 df -h /                                                        # 3.7G free, 55%
 ```
 
-![After cleanup](images/32-disk-after-cleanup.png)
+![After cleanup](screenshots/32-disk-after-cleanup.png)
 
 ---
 
@@ -282,7 +285,7 @@ All of it is in [`code/`](code/). In `app/pom.xml` ([`pom-additions.xml`](code/p
 - `distributionManagement`: where `mvn deploy` publishes. A version ending in `-SNAPSHOT` goes to `maven-snapshots`, anything else to `maven-releases`
 - `flatten-maven-plugin` 1.10.2: writes the real version instead of `${revision}` into the published pom, so other projects can use the jar
 
-![distributionManagement](images/34-distribution-management.png)
+![distributionManagement](screenshots/34-distribution-management.png)
 
 `ci/maven-settings.xml` holds the login for both repositories, read from environment variables, never written in the repo:
 
@@ -294,7 +297,7 @@ All of it is in [`code/`](code/). In `app/pom.xml` ([`pom-additions.xml`](code/p
 </server>
 ```
 
-![settings.xml](images/36-maven-settings.png)
+![settings.xml](screenshots/36-maven-settings.png)
 
 Add `.flattened-pom.xml` to `.gitignore` (the flatten plugin writes it). Then the stage after Maven Build ([`nexus-publish-stage.groovy`](code/nexus-publish-stage.groovy)):
 
@@ -312,7 +315,7 @@ stage('Nexus Publish') {
 
 The tests already ran in Unit Tests & Coverage, so `-DskipTests`. No `-ntp` here, so the log shows every `Uploaded to nexus-...` line.
 
-![Ten stages](images/38-ten-stages.png)
+![Ten stages](screenshots/38-ten-stages.png)
 
 ```bash
 git add -A && git status --short
@@ -326,11 +329,11 @@ git push -u origin feat/nexus
 
 The push triggers the branch build. All ten stages green, Nexus Publish took 10.0 s, and the console shows `Uploaded to nexus-snapshots: .../devsecops-course-site-1.0.1-20261231.051135-1.jar`.
 
-![Published](images/40-branch-build-published.png)
+![Published](screenshots/40-branch-build-published.png)
 
 In Nexus, **Browse, maven-snapshots**, `com/sarvarnadaf/devsecops-course-site/1.0.1-SNAPSHOT`: every upload gets a timestamp and a build number.
 
-![Snapshot](images/41-snapshot-in-nexus.png)
+![Snapshot](screenshots/41-snapshot-in-nexus.png)
 
 ---
 
@@ -338,12 +341,12 @@ In Nexus, **Browse, maven-snapshots**, `com/sarvarnadaf/devsecops-course-site/1.
 
 GitHub, **Compare & pull request**, fill in What / Why / How it was tested, **Create pull request**. Both checks green, **Squash and merge**, delete the branch.
 
-![Checks green](images/43-checks-green.png)
+![Checks green](screenshots/43-checks-green.png)
 
 main build #9 runs all ten stages. On main the version has no `-SNAPSHOT`, so it publishes **release 1.0.9** to `maven-releases`. Nexus even shows other teams the `<dependency>` snippet to use it.
 
-![Release](images/46-release-1-0-9.png)
-![Snippet](images/47-dependency-snippet.png)
+![Release](screenshots/46-release-1-0-9.png)
+![Snippet](screenshots/47-dependency-snippet.png)
 
 Is it really the jar we tested? Compare the checksums:
 
@@ -354,7 +357,7 @@ curl -s -u jenkins:<password> http://<tools-server-ip>:8081/repository/maven-rel
 
 Both print `24a138de3da0d853053eba5ea25d7aae48a198f8`.
 
-![Identical](images/48-sha1-identical.png)
+![Identical](screenshots/48-sha1-identical.png)
 
 ---
 
@@ -366,7 +369,7 @@ A teammate thinks release 1.0.9 needs a quick fix, rebuilds the jar on their lap
 Upload failed: maven-releases/com/sarvarnadaf/devsecops-course-site/1.0.9/devsecops-course-site-1.0.9.jar - cannot be updated as asset already exists and redeploy is not allowed
 ```
 
-![Refused](images/49-redeploy-refused.png)
+![Refused](screenshots/49-redeploy-refused.png)
 
 Exactly what we want. If a release could change, nobody would know which jar is running in production. Got a fix? Make a new version. Our pipeline does that for us: every main build gets a new number.
 
@@ -378,7 +381,7 @@ EC2, select `jenkins-server` and `sonarqube-server`, **Instance state**, **Stop 
 
 ---
 
-## 🛠️ Troubleshooting (all of these happened while building this part)
+## 🛠️ Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -392,19 +395,19 @@ EC2, select `jenkins-server` and `sonarqube-server`, **Instance state**, **Stop 
 
 ---
 
-## 🖼️ More screenshots from the recording
+## 📸 More screenshots from the recording
 
 | | |
 |---|---|
-| ![Jar inside jenkins](images/02-jar-inside-jenkins.png)<br><sub>Jar inside jenkins</sub> | ![Disk before](images/04-disk-before.png)<br><sub>Disk before</sub> |
-| ![Df still 30G](images/09-df-still-30g.png)<br><sub>Df still 30G</sub> | ![Nexus default run](images/12-nexus-default-run.png)<br><sub>Nexus default run</sub> |
-| ![8gib after](images/16-8gib-after.png)<br><sub>8gib after</sub> | ![Nexus right sized](images/17-nexus-right-sized.png)<br><sub>Nexus right sized</sub> |
-| ![Nexus is up](images/18-nexus-is-up.png)<br><sub>Nexus is up</sub> | ![First admin password](images/20-first-admin-password.png)<br><sub>First admin password</sub> |
-| ![Version policy release](images/24-version-policy-release.png)<br><sub>Version policy release</sub> | ![Workspaces](images/31-workspaces.png)<br><sub>Workspaces</sub> |
-| ![Pom properties](images/33-pom-properties.png)<br><sub>Pom properties</sub> | ![Flatten plugin](images/35-flatten-plugin.png)<br><sub>Flatten plugin</sub> |
-| ![Nexus publish stage](images/37-nexus-publish-stage.png)<br><sub>Nexus publish stage</sub> | ![Push](images/39-push.png)<br><sub>Push</sub> |
-| ![Compare pr](images/42-compare-pr.png)<br><sub>Compare pr</sub> | ![Merged](images/44-merged.png)<br><sub>Merged</sub> |
-| ![Servers stopping](images/50-servers-stopping.png)<br><sub>Servers stopping</sub> |   |
+| ![Jar inside jenkins](screenshots/02-jar-inside-jenkins.png)<br><sub>Jar inside jenkins</sub> | ![Disk before](screenshots/04-disk-before.png)<br><sub>Disk before</sub> |
+| ![Df still 30G](screenshots/09-df-still-30g.png)<br><sub>Df still 30G</sub> | ![Nexus default run](screenshots/12-nexus-default-run.png)<br><sub>Nexus default run</sub> |
+| ![8gib after](screenshots/16-8gib-after.png)<br><sub>8gib after</sub> | ![Nexus right sized](screenshots/17-nexus-right-sized.png)<br><sub>Nexus right sized</sub> |
+| ![Nexus is up](screenshots/18-nexus-is-up.png)<br><sub>Nexus is up</sub> | ![First admin password](screenshots/20-first-admin-password.png)<br><sub>First admin password</sub> |
+| ![Version policy release](screenshots/24-version-policy-release.png)<br><sub>Version policy release</sub> | ![Workspaces](screenshots/31-workspaces.png)<br><sub>Workspaces</sub> |
+| ![Pom properties](screenshots/33-pom-properties.png)<br><sub>Pom properties</sub> | ![Flatten plugin](screenshots/35-flatten-plugin.png)<br><sub>Flatten plugin</sub> |
+| ![Nexus publish stage](screenshots/37-nexus-publish-stage.png)<br><sub>Nexus publish stage</sub> | ![Push](screenshots/39-push.png)<br><sub>Push</sub> |
+| ![Compare pr](screenshots/42-compare-pr.png)<br><sub>Compare pr</sub> | ![Merged](screenshots/44-merged.png)<br><sub>Merged</sub> |
+| ![Servers stopping](screenshots/50-servers-stopping.png)<br><sub>Servers stopping</sub> |   |
 
 ---
 

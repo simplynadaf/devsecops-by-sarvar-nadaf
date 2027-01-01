@@ -8,6 +8,9 @@
 | 💰 Cost | the two t3.medium servers from part 6 (Jenkins and SonarQube) in ap-south-1, $0.0448 per hour each while they run. Stop both when you finish |
 | 🎯 Result | `SCM Checkout, Gitleaks Secret Scan, Semgrep SAST Scan, Set Version, Unit Tests & Coverage, SonarQube SAST Analysis, SonarQube Quality Gate, Maven Build` on every build. A blocking Semgrep finding stops the pipeline before the tests, SonarQube and the build |
 | 🧰 Needs | the state from [part 6](../06-sonarqube/README.md): SonarQube and its quality gate on main, both servers with their Elastic IPs |
+| 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
+| ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
+| 🌐 Course page | [devsecops.sarvarnadaf.com/parts/semgrep-sast](https://devsecops.sarvarnadaf.com/parts/semgrep-sast/) |
 
 **Measured in the recorded run (30 Dec 2026):** Semgrep Community Edition 1.190.0 in a Python 3.11.18 virtualenv, Jenkins 2.580.3 LTS, Warnings Next Generation plugin 13.10629. Branch build #1: green, 0 findings (Semgrep stage 30 s, most of it the first install). Build #2 with the SQL injection: red at Semgrep SAST Scan in 7 s, `61 rules`, `15 files`, `1 finding (1 blocking)`, and none of the later stages ran. Build #3 with the fix: green, Semgrep 5 s with the cached install. Pull request #6 squash merged, main build #7 (v1.0.7) green with all eight stages.
 
@@ -19,9 +22,9 @@ Every screenshot in this lesson is a frame from the real recorded run, nothing s
 
 | | |
 |---|---|
-| ![Our own rule](images/07-our-rule.png)<br><sub>Our own Semgrep rule: it looks like the code it finds</sub> | ![The new stage](images/12-eight-stages.png)<br><sub>Eight stages, Semgrep right after Gitleaks</sub> |
-| ![Red at Semgrep](images/17-red-at-semgrep.png)<br><sub>Build #2: red at Semgrep SAST Scan, nothing after it ran</sub> | ![The finding in Jenkins](images/20-finding-source.png)<br><sub>The finding inside Jenkins, with the line and why it is dangerous</sub> |
-| ![All green](images/24-all-green.png)<br><sub>Build #3 after the fix: all green</sub> | ![main with eight stages](images/30-eight-stages-main.png)<br><sub>main build #7 after PR #6: all eight stages green</sub> |
+| ![Our own rule](screenshots/07-our-rule.png)<br><sub>Our own Semgrep rule: it looks like the code it finds</sub> | ![The new stage](screenshots/12-eight-stages.png)<br><sub>Eight stages, Semgrep right after Gitleaks</sub> |
+| ![Red at Semgrep](screenshots/17-red-at-semgrep.png)<br><sub>Build #2: red at Semgrep SAST Scan, nothing after it ran</sub> | ![The finding in Jenkins](screenshots/20-finding-source.png)<br><sub>The finding inside Jenkins, with the line and why it is dangerous</sub> |
+| ![All green](screenshots/24-all-green.png)<br><sub>Build #3 after the fix: all green</sub> | ![main with eight stages](screenshots/30-eight-stages-main.png)<br><sub>main build #7 after PR #6: all eight stages green</sub> |
 
 ---
 
@@ -35,7 +38,7 @@ Every screenshot in this lesson is a frame from the real recorded run, nothing s
 | [`code/PartSearch-vulnerable.java`](code/PartSearch-vulnerable.java) | the title search with SQL injection, exactly as the teammate wrote it |
 | [`code/PartSearch.java`](code/PartSearch.java) | the fixed version with a prepared statement |
 | [`code/PartSearchTest.java`](code/PartSearchTest.java) | the unit test that proves an attack string stays data |
-| [`images/`](images/) | 31 screenshots from the recorded run, one per step |
+| [`screenshots/`](screenshots/) | 31 screenshots from the recorded run, one per step |
 
 🎬 Watch the video, then follow the steps below. Every command is here, in the same order as on screen.
 
@@ -63,13 +66,13 @@ Every screenshot in this lesson is a frame from the real recorded run, nothing s
 
 Start both servers (same Elastic IPs as last time) and log in to Jenkins. main build #6 from part 6 is where we left off.
 
-![Where we left off](images/01-where-we-left-off.png)
+![Where we left off](screenshots/01-where-we-left-off.png)
 
 **Manage Jenkins, Plugins, Available plugins**, search `warnings`, tick **Warnings**, Install. No restart needed.
 
 | | |
 |---|---|
-| ![Warnings plugin](images/02-warnings-ng-plugin.png) | ![Installed](images/03-plugin-installed.png) |
+| ![Warnings plugin](screenshots/02-warnings-ng-plugin.png) | ![Installed](screenshots/03-plugin-installed.png) |
 
 > 🧪 **From my testing:** on a Jenkins with older plugins, this install can fail with "Failed to dynamically deploy this plugin". The Warnings plugin needed a newer **Plugin Utilities API**. If you see that, update Plugin Utilities API first (Plugins, Updates), restart Jenkins, then install Warnings again.
 
@@ -86,7 +89,7 @@ python3.11 --version
 
 Expected: `Python 3.11.18` (or newer). One package, from Amazon's own repository.
 
-![Python 3.11](images/04-python-311.png)
+![Python 3.11](screenshots/04-python-311.png)
 
 Then pull main and start a branch:
 
@@ -99,7 +102,7 @@ git switch -c feat/semgrep
 
 | | |
 |---|---|
-| ![Pull main](images/05-pull-main.png) | ![New branch](images/06-new-branch.png) |
+| ![Pull main](screenshots/05-pull-main.png) | ![New branch](screenshots/06-new-branch.png) |
 
 ---
 
@@ -124,7 +127,7 @@ rules:
 
 The `pattern` looks just like Java. `severity: ERROR` makes it blocking.
 
-![Our rule](images/07-our-rule.png)
+![Our rule](screenshots/07-our-rule.png)
 
 ---
 
@@ -145,7 +148,7 @@ Add at the end:
 semgrep.sarif
 ```
 
-![.gitignore](images/08-gitignore.png)
+![.gitignore](screenshots/08-gitignore.png)
 
 ---
 
@@ -198,7 +201,7 @@ Paste [`code/semgrep-stage.groovy`](code/semgrep-stage.groovy) just before `stag
 
 | | | |
 |---|---|---|
-| ![Pinned](images/09-stage-pinned.png) | ![--error](images/10-stage-scan-error.png) | ![Report on failure](images/11-stage-report.png) |
+| ![Pinned](screenshots/09-stage-pinned.png) | ![--error](screenshots/10-stage-scan-error.png) | ![Report on failure](screenshots/11-stage-report.png) |
 
 Save, and check the order:
 
@@ -206,7 +209,7 @@ Save, and check the order:
 grep -n "stage('" Jenkinsfile
 ```
 
-![Eight stages](images/12-eight-stages.png)
+![Eight stages](screenshots/12-eight-stages.png)
 
 Commit and push:
 
@@ -216,7 +219,7 @@ git commit -m "ci: Semgrep SAST scan with the community Java rules and our own r
 git push -u origin feat/semgrep
 ```
 
-![Push](images/13-push.png)
+![Push](screenshots/13-push.png)
 
 ---
 
@@ -224,7 +227,7 @@ git push -u origin feat/semgrep
 
 Branch build #1 is green. Semgrep SAST Scan took 30 s, most of it the first install, and found **0** issues in our code.
 
-![First scan, 0 findings](images/14-first-scan-green.png)
+![First scan, 0 findings](screenshots/14-first-scan-green.png)
 
 ---
 
@@ -245,7 +248,7 @@ The full file is [`code/PartSearch-vulnerable.java`](code/PartSearch-vulnerable.
 
 Type `x' OR '1'='1` as the title and the query becomes `... WHERE title = 'x' OR '1'='1'`: every row comes back. The attacker changed the query itself.
 
-![SQL injection](images/15-sql-injection.png)
+![SQL injection](screenshots/15-sql-injection.png)
 
 ```bash
 git add -A && git status --short
@@ -253,7 +256,7 @@ git commit -m "feat: search course parts by title"
 git push
 ```
 
-![Push](images/16-push-break.png)
+![Push](screenshots/16-push-break.png)
 
 ---
 
@@ -261,7 +264,7 @@ git push
 
 Build #2 fails at **Semgrep SAST Scan** after 7 s. Set Version, Unit Tests & Coverage, both SonarQube stages and Maven Build never ran.
 
-![Red at Semgrep](images/17-red-at-semgrep.png)
+![Red at Semgrep](screenshots/17-red-at-semgrep.png)
 
 The console shows the rule, the line and **Blocking**:
 
@@ -276,13 +279,13 @@ java.lang.security.audit.formatted-sql-string.formatted-sql-string
    22┆ ResultSet rs = st.executeQuery("SELECT slug FROM parts WHERE title = '" + title + "'")
 ```
 
-![Console](images/18-console-blocking.png)
+![Console](screenshots/18-console-blocking.png)
 
 On the build page, **Semgrep Warnings**: one high severity finding, with the file and the line. Click it for the code, the line, why it is dangerous and links to OWASP.
 
 | | |
 |---|---|
-| ![Semgrep page](images/19-semgrep-page.png) | ![Finding in the source](images/20-finding-source.png) |
+| ![Semgrep page](screenshots/19-semgrep-page.png) | ![Finding in the source](screenshots/20-finding-source.png) |
 
 ---
 
@@ -303,7 +306,7 @@ The classic fix: the SQL gets a `?`, and the title is sent separately as data. I
 
 Also swap the `java.sql.Statement` import for `java.sql.PreparedStatement`. Full file: [`code/PartSearch.java`](code/PartSearch.java).
 
-![Prepared statement](images/21-prepared-statement.png)
+![Prepared statement](screenshots/21-prepared-statement.png)
 
 And a unit test that passes a real attack string and checks it goes in as a parameter, never into the SQL ([`code/PartSearchTest.java`](code/PartSearchTest.java)):
 
@@ -319,7 +322,7 @@ nano app/src/test/java/com/sarvarnadaf/devsecops/practice/PartSearchTest.java
         verify(st).setString(1, attack);
 ```
 
-![Unit test](images/22-unit-test.png)
+![Unit test](screenshots/22-unit-test.png)
 
 ```bash
 git add -A && git status --short
@@ -327,11 +330,11 @@ git commit -m "fix: prepared statement for the title search, with a test"
 git push
 ```
 
-![Push](images/23-push-fix.png)
+![Push](screenshots/23-push-fix.png)
 
 Build #3: all green. Semgrep took 5 s with the cached install, and the SonarQube gate passed too, because the new code is covered by the test.
 
-![All green](images/24-all-green.png)
+![All green](screenshots/24-all-green.png)
 
 ---
 
@@ -341,8 +344,8 @@ Open the pull request from the GitHub banner, fill the template, Create. The che
 
 | | |
 |---|---|
-| ![Compare & pull request](images/25-compare-pr.png) | ![Pull request #6](images/26-pull-request.png) |
-| ![Checks green](images/27-checks-green.png) | ![Merged](images/28-merged.png) |
+| ![Compare & pull request](screenshots/25-compare-pr.png) | ![Pull request #6](screenshots/26-pull-request.png) |
+| ![Checks green](screenshots/27-checks-green.png) | ![Merged](screenshots/28-merged.png) |
 
 main build #7 (v1.0.7), all green:
 
@@ -352,17 +355,17 @@ main build #7 (v1.0.7), all green:
 
 Semgrep took 29 s on main because it was the first install in main's workspace. The next main builds reuse it.
 
-![main green](images/29-main-green.png)
+![main green](screenshots/29-main-green.png)
 
 Read it like a sentence: check out, scan for secrets, scan for security bugs, set the version, test, let SonarQube judge it, and only then build.
 
-![Eight stages on main](images/30-eight-stages-main.png)
+![Eight stages on main](screenshots/30-eight-stages-main.png)
 
 ### Stop both servers
 
 EC2 console, select `jenkins-server` and `sonarqube-server`, **Instance state, Stop instance**. The Elastic IPs stay.
 
-![Both servers stopping](images/31-servers-stopping.png)
+![Both servers stopping](screenshots/31-servers-stopping.png)
 
 ---
 
@@ -373,7 +376,7 @@ EC2 console, select `jenkins-server` and `sonarqube-server`, **Instance state, S
 
 ---
 
-## Common errors
+## 🛠️ Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -385,8 +388,10 @@ EC2 console, select `jenkins-server` and `sonarqube-server`, **Instance state, S
 
 ---
 
-## Next
+## ➡️ Next
 
 Part 8: **[OWASP Dependency-Check](../08-dependency-check/README.md)**. Our own code is only half the story: the libraries we use can have known vulnerabilities too.
 
 📺 Video and ✍️ article links are in the YouTube description. Questions? Comment on the video.
+
+All code is in this repo, and every step is in the Dev.to article. Links are in the video description. Questions? Comment on the video.
