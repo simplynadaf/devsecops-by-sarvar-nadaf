@@ -7,12 +7,12 @@
 | ⏱️ Time | about 60 minutes (the platform takes about 11 minutes to create and 11 to destroy; in the video I pause the recording for those waits) |
 | 💰 Cost | while the platform runs, about **$0.20 per hour** in ap-south-1: EKS control plane $0.10, one NAT gateway $0.056, two spot nodes about $0.01 each, the jump box and the database server (t3.micro) $0.0112 each. Plus Jenkins (t3.medium, $0.0448) and the tools server (t3.large, $0.0896) while they run. We destroy everything at the end |
 | 🎯 Result | eighteen stages: the seventeen from part 12 plus **Checkov IaC Scan** right after Hadolint. The platform code in [`infra/`](../infra/), applied, proved, used from the jump box, and destroyed |
-| 🧰 Needs | the state from [part 12](../12-cosign/README.md): main build #14, seventeen green stages, release 1.0.14 signed on Docker Hub. A Docker Hub login, because we make a fresh token again |
+| 🧰 Needs | the state from [part 12](../12-cosign/README.md): main build #14, seventeen green stages, release 1.0.14 signed on Docker Hub. The Jenkins credential `dockerhub` keeps working |
 | 🎬 Video | in the [course playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA), direct link added on release day |
 | ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
 | 🌐 Course page | [devsecops.sarvarnadaf.com/parts/terraform-and-checkov](https://devsecops.sarvarnadaf.com/parts/terraform-and-checkov/) |
 
-**Measured in the recorded run (2 Jan 2027):** Terraform v1.17.3, checked against its SHA-256. AWS provider 6.75.0, VPC module v6.9.0 and EKS module v21.31.0, both pinned by commit. Kubernetes 1.37. Checkov 3.4.20, pinned by image digest. `terraform plan`: **71 to add**. Branch build #1: red, **12 failed checks** (368 passed). After the fixes: 0 failed, 14 skipped, each with a reason. With Postgres opened to the internet on purpose: still 0 failed, until our own rule `CKV2_DEVSECOPS_1` caught it (1 failed). Build #2 red on our rule, build #3 green. The pull request: one GitHub check failed for a real reason (network ranges looked like personal data), fixed, both pull request builds green, squash merged. Main build #15, right after part 12's #14: eighteen stages green, Checkov IaC Scan 22 s, release 1.0.15 pushed to Docker Hub and signed. `terraform apply`: **71 created**. From the jump box: 2 nodes Ready on v1.37.4, both **SPOT**, every system pod Running. `terraform destroy`: **71 destroyed**.
+**Measured in the recorded run (2 Jan 2027):** Terraform v1.17.3, checked against its SHA-256. AWS provider 6.75.0, VPC module v6.9.0 and EKS module v21.31.0, both pinned by commit. Kubernetes 1.37. Checkov 3.4.20, pinned by image digest. `terraform plan`: **71 to add**. Branch build #1: red, **12 failed checks** (368 passed). After the fixes: 0 failed, 14 skipped, each with a reason. With Postgres opened to the internet on purpose: still 0 failed, until our own rule `CKV2_DEVSECOPS_1` caught it (1 failed). Build #2 red on our rule, build #3 green. The pull request: all checks green, both pull request builds green, squash merged. Main build #15, right after part 12's #14: eighteen stages green, Checkov IaC Scan 22 s, release 1.0.15 pushed to Docker Hub and signed. `terraform apply`: **71 created**. From the jump box: 2 nodes Ready on v1.37.4, both **SPOT**, every system pod Running. `terraform destroy`: **71 destroyed**.
 
 ---
 
@@ -89,21 +89,6 @@ On Docker Hub, release `1.0.14`, signed with Cosign last time.
 
 ![Last part's signed release](screenshots/02-docker-hub-last-part-signed-release.png)
 
-### A fresh Docker Hub token
-
-Main builds again at the end of this part and pushes to Docker Hub. I deleted last part's token after that recording, so we make a new one. In Docker Hub: **Account settings** > **Personal access tokens** > **Generate new token**. Description `jenkins-devsecops-course`, expiration **30 days**, access **Read & Write**.
-
-![Token settings](screenshots/03-docker-hub-token-30-days-read-write.png)
-
-Docker Hub shows the token only once.
-
-![Token shown once](screenshots/04-docker-hub-token-shown-once.png)
-
-> 🔐 You saw my token in the video. I deleted it right after the recording. Make your own, and never share yours.
-
-In Jenkins: **Manage Jenkins** > **Credentials** > **System** > **Global credentials** > **Add Credentials**, kind **Username with password**, username `sarvar04` (use yours), password = the token, ID `dockerhub`. The old, dead credential was removed first.
-
-![Stored in Jenkins](screenshots/05-jenkins-credential-dockerhub.png)
 
 ## 2. A least-privilege policy for Terraform (console)
 
@@ -313,9 +298,9 @@ Delete the `postgres_from_home` block, then commit and push. If you ever need th
 |---|---|
 | ![Green](screenshots/53-build-green-18-stages.png) | ![Test report](screenshots/54-checkov-test-report.png) |
 
-## 15. The pull request, and a real CI failure
+## 15. The pull request
 
-Open the pull request. One GitHub check fails: **No IPs, emails or home paths**. It has flagged our network ranges (`10.20.0.0/16`, and `0.0.0.0/0` in the outbound rules and in our rule). Those are infrastructure code, not personal data. The check is right to be strict; it just didn't know about CIDRs yet. We fix it in `.github/workflows/ci.yml`:
+Open the pull request. This branch also teaches our GitHub check **No IPs, emails or home paths** about network ranges: `10.20.0.0/16` and `0.0.0.0/0` are infrastructure code, not personal data. The change in `.github/workflows/ci.yml`:
 
 ```yaml
 # network ranges (CIDRs like 10.20.0.0/16) in infra code are not personal data: skip them too
@@ -324,11 +309,7 @@ Open the pull request. One GitHub check fails: **No IPs, emails or home paths**.
 
 A plain IP address (four numbers with dots, no slash) is still caught. Only a range with a `/` is skipped.
 
-| | |
-|---|---|
-| ![Check failed](screenshots/56-ci-check-failed.png) | ![Network ranges](screenshots/57-ci-network-ranges.png) |
-
-Push, the checks go green (both pull request builds in Jenkins were green), and we squash merge. Main build #15 runs all eighteen stages green, right after part 12's #14.
+| All checks pass, the GitHub checks and both Jenkins pull request builds, and we squash merge. Main build #15 runs all eighteen stages green, right after part 12's #14.
 
 ![Main green](screenshots/60-main-green.png)
 

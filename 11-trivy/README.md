@@ -97,7 +97,7 @@ Account menu, **Account settings**, **Personal access tokens**, **Generate new t
 
 ![Shown once](screenshots/06-token-shown-once.png)
 
-> 🔐 I'm not hiding my token in the video because I delete it right after the recording, so it won't work. Create your own, and never share yours. It lives in one place only: the Jenkins credential below.
+> 🔐 Create your own token, and never share yours. It lives in one place only: the Jenkins credential below.
 
 ---
 

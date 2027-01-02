@@ -7,7 +7,7 @@
 | ⏱️ Time | about 30 minutes (watch at 1.5x or 2x if you like) |
 | 💰 Cost | Jenkins on a t3.medium ($0.0448 per hour) and the tools server on a t3.large ($0.0896 per hour), in ap-south-1, only while they run. Cosign is free and open source. Stop both servers when you finish |
 | 🎯 Result | seventeen stages: the fifteen from part 11, then `Cosign Image Signing` and `Cosign Signature Verify`, both on main only. Every image main pushes is signed, and the signature sits next to it on Docker Hub |
-| 🧰 Needs | the state from [part 11](../11-trivy/README.md): main pushes `sarvar04/devsecops-course-site:<version>` and `:latest` to Docker Hub. You also need a Docker Hub login, because we make a fresh access token today |
+| 🧰 Needs | the state from [part 11](../11-trivy/README.md): main pushes `sarvar04/devsecops-course-site:<version>` and `:latest` to Docker Hub. The Jenkins credential `dockerhub` from part 11 keeps working |
 | 🎬 Video | on [YouTube @sarvar-nadaf](https://www.youtube.com/@sarvar-nadaf), link added on release day |
 | ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
 | 🌐 Course page | [devsecops.sarvarnadaf.com/parts/cosign-image-signing](https://devsecops.sarvarnadaf.com/parts/cosign-image-signing/) |
@@ -65,23 +65,6 @@ On Docker Hub, `1.0.13` and `latest` are public, so anyone can pull them.
 
 ![Docker Hub tags](screenshots/02-docker-hub-unsigned-tags.png)
 
-### A fresh Docker Hub token
-
-I deleted last part's token right after that recording, so main can't push yet. In Docker Hub: **Account settings** > **Personal access tokens** > **Generate new token**. Description `jenkins-devsecops-course`, expiration **30 days**, access **Read & Write**.
-
-![Token settings](screenshots/03-token-30-days-read-write.png)
-
-Docker Hub shows the token only once, so copy it now.
-
-![Token shown once](screenshots/04-token-shown-once.png)
-
-> 🔐 You saw my token in the video. I'm not hiding it because I deleted it right after the recording. Make your own, and never share yours.
-
-In Jenkins: **Manage Jenkins** > **Credentials** > **System** > **Global credentials** > **Add Credentials**, kind **Username with password**, username `sarvar04` (use yours), password = the token, ID `dockerhub`.
-
-![Stored in Jenkins](screenshots/05-jenkins-credential-dockerhub.png)
-
----
 
 ## 2. Install Cosign on the Jenkins server, checksum first
 
@@ -122,7 +105,7 @@ ls -l cosign.* && cat cosign.pub
 
 ![Key pair](screenshots/07-generate-key-pair.png)
 
-> 🔐 You saw my key and its password in the video. I'm not hiding them because I delete them right after this recording, so they won't work. Create your own and use your own, and never share yours.
+> 🔐 Create your own key pair with your own password, and never share yours.
 
 ---
 
