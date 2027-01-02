@@ -12,7 +12,7 @@
 | ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
 | 🌐 Course page | [devsecops.sarvarnadaf.com/parts/terraform-and-checkov](https://devsecops.sarvarnadaf.com/parts/terraform-and-checkov/) |
 
-**Measured in the recorded run (2 Jan 2027):** Terraform v1.17.3, checked against its SHA-256. AWS provider 6.75.0, VPC module v6.9.0 and EKS module v21.31.0, both pinned by commit. Kubernetes 1.37. Checkov 3.4.20, pinned by image digest. `terraform plan`: **71 to add**. Branch build #1: red, **12 failed checks** (368 passed). After the fixes: 0 failed, 14 skipped, each with a reason. With Postgres opened to the internet on purpose: still 0 failed, until our own rule `CKV2_DEVSECOPS_1` caught it (1 failed). Build #2 red on our rule, build #3 green. The pull request: all checks green, both pull request builds green, squash merged. Main build #15, right after part 12's #14: eighteen stages green, Checkov IaC Scan 22 s, release 1.0.15 pushed to Docker Hub and signed. `terraform apply`: **71 created**. From the jump box: 2 nodes Ready on v1.37.4, both **SPOT**, every system pod Running. `terraform destroy`: **71 destroyed**.
+**Measured in the recorded run (2 Jan 2027):** Terraform v1.17.3, checked against its SHA-256. AWS provider 6.75.0, VPC module v6.9.0 and EKS module v21.31.0, both pinned by commit. Kubernetes 1.37. Checkov 3.4.20, pinned by image digest. `terraform plan`: **71 to add**. Branch build #1: red, **12 failed checks** (368 passed). After the fixes: 0 failed, 14 skipped, each with a reason. With Postgres opened to the internet on purpose: still 0 failed, until our own rule `CKV2_DEVSECOPS_1` caught it (1 failed). Build #2 red on our rule, build #3 green. The pull request: all checks green, squash merged. Main build #15, right after part 12's #14: eighteen stages green, Checkov IaC Scan 22 s, release 1.0.15 pushed to Docker Hub and signed. `terraform apply`: **71 created**. From the jump box: 2 nodes Ready on v1.37.4, both **SPOT**, every system pod Running. `terraform destroy`: **71 destroyed**.
 
 ---
 
@@ -300,7 +300,7 @@ Delete the `postgres_from_home` block, then commit and push. If you ever need th
 
 ## 15. The pull request
 
-Open the pull request. This branch also teaches our GitHub check **No IPs, emails or home paths** about network ranges: `10.20.0.0/16` and `0.0.0.0/0` are infrastructure code, not personal data. The change in `.github/workflows/ci.yml`:
+One more change before we open the pull request. Our GitHub check **No IPs, emails or home paths** keeps personal data out of the repo, but Terraform is full of network ranges (`10.20.0.0/16`, and `0.0.0.0/0` in the outbound rules and in our rule). Those are infrastructure code, not personal data. So we teach the check about them in `.github/workflows/ci.yml`, and keep everything else as strict as before:
 
 ```yaml
 # network ranges (CIDRs like 10.20.0.0/16) in infra code are not personal data: skip them too
@@ -309,7 +309,7 @@ Open the pull request. This branch also teaches our GitHub check **No IPs, email
 
 A plain IP address (four numbers with dots, no slash) is still caught. Only a range with a `/` is skipped.
 
-| All checks pass, the GitHub checks and both Jenkins pull request builds, and we squash merge. Main build #15 runs all eighteen stages green, right after part 12's #14.
+| Commit and push to the same branch, then open the pull request. All checks pass, the GitHub checks and the Jenkins pull request build, and we squash merge. Main build #15 runs all eighteen stages green, right after part 12's #14.
 
 ![Main green](screenshots/60-main-green.png)
 
