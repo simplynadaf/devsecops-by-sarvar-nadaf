@@ -322,7 +322,7 @@ Open the pull request. One GitHub check fails: **No IPs, emails or home paths**.
 ... | grep -vE 'version "[0-9.]+"|git@github\.com|([0-9]{1,3}\.){3}[0-9]{1,3}/[0-9]{1,2}' ; then
 ```
 
-A plain IP like `1.2.3.4` is still caught. Only a range with a `/` is skipped.
+A plain IP address (four numbers with dots, no slash) is still caught. Only a range with a `/` is skipped.
 
 | | |
 |---|---|
