@@ -116,6 +116,6 @@ Everything lives on [devsecops.sarvarnadaf.com](https://devsecops.sarvarnadaf.co
 
 ## ➡️ Next
 
-[Part 1: Jenkins on AWS with user data](../01-jenkins-on-aws/README.md). We launch our first server and Jenkins installs itself while it boots.
+[Part 1: Jenkins on AWS with user data](../01-jenkins-on-aws/README.md) ([▶️ video](https://youtu.be/GKTMiUWnqIE) · [✍️ article](https://dev.to/aws-builders/install-jenkins-on-ec2-amazon-linux-2023-with-user-data-4ie5)). We launch our first server and Jenkins installs itself while it boots.
 
 All code is in this repo, and every step is in the Dev.to article. Links are in the video description. Questions? Comment on the video.

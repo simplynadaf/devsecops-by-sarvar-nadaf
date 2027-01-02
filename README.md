@@ -100,7 +100,7 @@ Each part folder is a complete lesson: every step and command from the video, th
 | Part | Lesson | Watch and read | What you build |
 |---|---|---|---|
 | 00 | [`00-course-intro`](00-course-intro/README.md) | [▶️ Video](https://youtu.be/uqAq9QpGdjE) · [✍️ Article](https://dev.to/aws-builders/devsecops-full-course-on-aws-the-plan-the-tools-and-a-safe-budget-1c6p) | The whole pipeline in one picture, the course website, what it costs, root MFA and a $10 budget alert |
-| 01 | [`01-jenkins-on-aws`](01-jenkins-on-aws/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | Jenkins LTS on EC2 with one user data script; break port 8080 and fix it |
+| 01 | [`01-jenkins-on-aws`](01-jenkins-on-aws/README.md) | [▶️ Video](https://youtu.be/GKTMiUWnqIE) · [✍️ Article](https://dev.to/aws-builders/install-jenkins-on-ec2-amazon-linux-2023-with-user-data-4ie5) | Jenkins LTS on EC2 with one user data script; break port 8080 and fix it |
 | 02 | [`02-git-webhooks`](02-git-webhooks/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | A private repo to Jenkins: GitHub App, Elastic IP, webhook (405 on purpose), deploy key, PR #1 |
 | 03 | [`03-gitleaks`](03-gitleaks/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | A Secret scan stage with Gitleaks, a fake key that fails the build, a pre-commit hook, PR #2 |
 | 04 | [`04-maven`](04-maven/README.md) | [📺 Playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA) | CI friendly versions, Version and Build stages, the jar archived, PR #3, release v1.0.4 |

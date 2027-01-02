@@ -9,8 +9,9 @@
 | 🎯 Result | a Jenkins dashboard with your own admin user, on a stopped server you reuse in the next part |
 | 🌍 Region | Asia Pacific (Mumbai), `ap-south-1` |
 | 🧰 Needs | an AWS account with the $10 budget alert from [part 00](../00-course-intro/README.md). Nothing else, we start from zero |
-| 🎬 Video | in the [course playlist](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA), direct link added on release day |
-| ✍️ Article | on [Dev.to](https://dev.to/sarvar_04), link added on release day |
+| 🎬 Video | [▶️ Watch part 01 on YouTube](https://youtu.be/GKTMiUWnqIE) |
+| 📺 Playlist | [DevSecOps Zero to Hero on AWS](https://www.youtube.com/playlist?list=PLDPH6lhuRNGA), every part in order |
+| ✍️ Article | [Read it on Dev.to](https://dev.to/aws-builders/install-jenkins-on-ec2-amazon-linux-2023-with-user-data-4ie5) |
 | 🌐 Course page | [devsecops.sarvarnadaf.com/parts/jenkins-on-aws](https://devsecops.sarvarnadaf.com/parts/jenkins-on-aws/) |
 
 **Measured in the recorded run:** Jenkins 2.580.3 LTS on Amazon Corretto 21.0.13, Amazon Linux 2023. Jenkins answered on port 8080 about 80 seconds after boot (cloud-init log). Suggested plugins took 401 seconds in the rehearsal run.
@@ -36,7 +37,7 @@ Every screenshot in this lesson is a frame from the real recorded run, nothing s
 | [`code/install-jenkins.sh`](code/install-jenkins.sh) | the EC2 user data script: Java 21, Git and Jenkins LTS on Amazon Linux 2023 |
 | [`screenshots/`](screenshots/) | screenshots from the recorded run |
 
-🎬 Watch the video, then follow the steps below. Every command is here, in the same order as on screen.
+🎬 [Watch the video](https://youtu.be/GKTMiUWnqIE), then follow the steps below. Every command is here, in the same order as on screen.
 
 ---
 
